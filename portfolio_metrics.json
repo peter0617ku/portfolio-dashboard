@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-26T01:56:56+08:00",
+  "as_of": "2026-12-26T02:16:23+08:00",
   "currency": "TWD",
   "privacy": "private_portfolio_exact_values_allowed",
   "source_inventory": "/data/data/com.termux/files/home/github/actions_exercise/output/inventory_eps_check.json",
@@ -31,10 +31,20 @@
     },
     "current_price": 89.03,
     "avg_cost": 96.77,
+    "vs_avg_cost_pct": -8.0,
+    "cost_position_status": "低於平均成本",
     "qty": 4761,
     "market_value": 423871.83,
     "pnl_amount": -36849.17,
     "unrealized_pnl_pct": -8.0,
+    "drawdown_from_high_pct": null,
+    "drawdown_reference_type": null,
+    "drawdown_reference_price": null,
+    "drawdown_from_20d_high_pct": null,
+    "drawdown_from_60d_high_pct": null,
+    "drawdown_from_52w_high_pct": null,
+    "high_20d": null,
+    "high_60d": null,
     "ma": {
       "ma20": null,
       "ma60": null,
@@ -49,7 +59,20 @@
       "ma_known_count": 0,
       "ma_position": "資料不足"
     },
+    "ma_deviation_pct": {
+      "ma20": null,
+      "ma60": null,
+      "ma120": null,
+      "ma240": null
+    },
+    "indicator_definitions": {
+      "vs_avg_cost_pct": "(現價 / 平均成本 - 1) * 100；負值代表現價低於平均成本，正值代表高於平均成本。",
+      "drawdown_from_high_pct": "(現價 / 近期高點 - 1) * 100；負值代表現價低於近期高點；優先採 20D High，缺值退回 60D High，再退回 52W High。",
+      "ma_deviation_pct": "(現價 / 該期均線 - 1) * 100；負值代表現價低於該均線，正值代表高於該均線。"
+    },
     "price_position": {
+      "high_20d": null,
+      "high_60d": null,
       "high_52w": null,
       "low_52w": null,
       "pct_from_52w_high": null,
@@ -58,7 +81,7 @@
       "position_status": "資料不足"
     },
     "valuation_data_available": false,
-    "valuation_note": "stocks.csv 未包含 0050 的 PE/PB/殖利率；目前僅以成本、價格、均線與近一年高低點分析，不可捏造 ETF 估值。"
+    "valuation_note": "stocks.csv 未包含 0050 的 PE/PB/殖利率；目前僅以成本、價格、均線與近期/近一年高低點分析，不可捏造 ETF 估值。"
   },
   "module2_profit_taking": {
     "criterion": "個股未實現報酬率（%）>= 2026 年或 2027 年任一『正數』預估 EPS 成長率即算達標；負成長/零成長/缺值不自動當作達標目標。",

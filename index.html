@@ -1038,11 +1038,29 @@ function renderModule1(metrics, ai) {
     stats.appendChild(createStatBox("只買 0050 動態差額", fmtAmount(m1.buy_only_dynamic_gap_amount), { sub: "買入後總投入同步增加" }));
     stats.appendChild(createStatBox("未實現損益", `${fmtAmount(m1.pnl_amount)}（${fmtPct(m1.unrealized_pnl_pct, 2)}）`, { valueClass: pnlTextClass(m1.unrealized_pnl_pct) }));
     stats.appendChild(createStatBox("目前股價 / 平均成本", `${fmtPrice(m1.current_price)} / ${fmtPrice(m1.avg_cost)}`, { sub: `持股 ${fmtNumber(m1.qty, 0)} 股` }));
+    stats.appendChild(createStatBox(
+        "現價距離平均成本",
+        fmtPct(m1.vs_avg_cost_pct, 2, true),
+        {
+            valueClass: pnlTextClass(m1.vs_avg_cost_pct),
+            sub: m1.cost_position_status || "現價與平均成本比較"
+        }
+    ));
+    const drawdownRefPrice = toFiniteNumber(m1.drawdown_reference_price);
+    const drawdownSub = drawdownRefPrice !== null
+        ? `參考 ${m1.drawdown_reference_type || "近期高點"} ${fmtPrice(drawdownRefPrice)}`
+        : "20D／60D／52W 高點資料不足";
+    stats.appendChild(createStatBox(
+        "距近期高點回檔",
+        fmtPct(m1.drawdown_from_high_pct, 2, true),
+        { valueClass: pnlTextClass(m1.drawdown_from_high_pct), sub: drawdownSub }
+    ));
     body.appendChild(stats);
 
     const maWrap = createEl("div", "subsection");
     maWrap.appendChild(createEl("h3", "section-title", "目前股價與均線位階"));
     const ma = m1.ma || {};
+    const maDeviation = m1.ma_deviation_pct || {};
     const maGrid = createEl("div", "metric-grid");
     maGrid.appendChild(createMetricCell("均線位置", ma.ma_position || "資料不足"));
     [
@@ -1054,9 +1072,19 @@ function renderModule1(metrics, ai) {
         const value = toFiniteNumber(ma[valueKey]);
         const state = maBadgeState(ma[aboveKey]);
         const stateLabel = value === null && state.cls === "" ? "資料不足" : state.text;
-        maGrid.appendChild(createMetricCell(label, value === null ? "—" : fmtPrice(value), { sub: stateLabel }));
+        const bias = toFiniteNumber(maDeviation[valueKey]);
+        const subParts = [];
+        if (stateLabel) subParts.push(stateLabel);
+        if (bias !== null) subParts.push(`乖離 ${fmtPct(bias, 2, true)}`);
+        maGrid.appendChild(createMetricCell(
+            label,
+            value === null ? "—" : fmtPrice(value),
+            { sub: subParts.join(" · ") || "資料不足" }
+        ));
     });
     const pp = m1.price_position || {};
+    maGrid.appendChild(createMetricCell("20 日高點", fmtPrice(pp.high_20d ?? m1.high_20d)));
+    maGrid.appendChild(createMetricCell("60 日高點", fmtPrice(pp.high_60d ?? m1.high_60d)));
     maGrid.appendChild(createMetricCell("52 週高點", fmtPrice(pp.high_52w)));
     maGrid.appendChild(createMetricCell("52 週低點", fmtPrice(pp.low_52w)));
     maGrid.appendChild(createMetricCell(
@@ -1065,12 +1093,13 @@ function renderModule1(metrics, ai) {
         { sub: pp.position_status || "資料不足" }
     ));
     maWrap.appendChild(maGrid);
+    maWrap.appendChild(createEl("p", "muted", "乖離率 =（現價 ÷ 均線 − 1）× 100%；負值代表現價低於均線。"));
     if (m1.valuation_note) maWrap.appendChild(createEl("p", "muted", m1.valuation_note));
     body.appendChild(maWrap);
 
     const aiWrap = createEl("div", "subsection");
     const aiHead = createEl("div", "subsection-head");
-    aiHead.appendChild(createEl("h3", "section-title", "AI 每日分批買入操作建議"));
+    aiHead.appendChild(createEl("h3", "section-title", "AI 逢跌分批買入操作建議"));
     aiWrap.appendChild(aiHead);
 
     const aiModule = getAiModule("module1_0050");
