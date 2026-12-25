@@ -270,6 +270,302 @@
             font-size: 0.68rem; color: var(--sub-text); border: 1px solid var(--border-color);
             border-radius: 4px; padding: 0 4px; margin-left: 4px;
         }
+
+        /* ===== 投資組合 AI 分析卡片 ===== */
+        .insights-section {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 20px;
+            min-width: 0;
+        }
+        .insights-section *,
+        .insights-section *::before,
+        .insights-section *::after { box-sizing: border-box; }
+
+        .insight-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            overflow: hidden;
+            min-width: 0;
+        }
+        .insight-card > summary {
+            cursor: pointer;
+            padding: 14px 38px 14px 16px;
+            font-weight: 700;
+            font-size: 1rem;
+            line-height: 1.45;
+            list-style: none;
+            position: relative;
+            user-select: none;
+            overflow-wrap: anywhere;
+        }
+        .insight-card > summary::-webkit-details-marker { display: none; }
+        .insight-card > summary::after {
+            content: "▸";
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--sub-text);
+            font-size: 0.9rem;
+        }
+        .insight-card[open] > summary { border-bottom: 1px solid var(--border-color); }
+        .insight-card[open] > summary::after { content: "▾"; }
+        .insight-card > summary:hover { background: var(--hover-bg); }
+        .insight-card > summary:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
+
+        .insight-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            min-width: 0;
+        }
+        .insight-body p { margin: 0; }
+        .muted { color: var(--sub-text); font-size: 0.82rem; line-height: 1.5; overflow-wrap: anywhere; }
+        .section-title { margin: 0; font-size: 0.95rem; line-height: 1.4; }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 10px;
+        }
+        .stat-box, .metric-cell {
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px 12px;
+            background: var(--bg-color);
+            min-width: 0;
+        }
+        .stat-label, .metric-label {
+            font-size: 0.74rem;
+            color: var(--sub-text);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .stat-value {
+            font-size: 1.02rem;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+        .stat-sub, .metric-sub {
+            font-size: 0.73rem;
+            color: var(--sub-text);
+            margin-top: 3px;
+            overflow-wrap: anywhere;
+        }
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+            gap: 8px;
+        }
+        .metric-cell { background: var(--card-bg); padding: 8px 10px; }
+        .metric-value { font-size: 0.88rem; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
+
+        .value-pos { color: #15803d; }
+        .value-neg { color: #b91c1c; }
+        [data-theme="dark"] .value-pos { color: #86efac; }
+        [data-theme="dark"] .value-neg { color: #fca5a5; }
+
+        .alloc-progress-block { display: flex; flex-direction: column; gap: 8px; }
+        .alloc-progress-head {
+            display: flex; flex-wrap: wrap; gap: 6px 14px;
+            align-items: baseline; justify-content: space-between; font-size: 0.86rem;
+        }
+        .alloc-progress-track {
+            position: relative;
+            height: 20px;
+            border-radius: 999px;
+            background: var(--border-color);
+            overflow: hidden;
+        }
+        .alloc-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #3b82f6, #22c55e);
+            transition: width 0.3s ease;
+        }
+        .alloc-progress-target {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            margin-left: -1px;
+            background: #f59e0b;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+        }
+        .alloc-progress-legend {
+            display: flex; flex-wrap: wrap; gap: 6px 14px;
+            font-size: 0.76rem; color: var(--sub-text);
+        }
+        .legend-dot {
+            display: inline-block; width: 10px; height: 10px;
+            border-radius: 3px; margin-right: 5px; vertical-align: -1px;
+        }
+        .legend-dot.current { background: linear-gradient(90deg, #3b82f6, #22c55e); }
+        .legend-dot.target { background: #f59e0b; }
+
+        .pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            line-height: 1.45;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            border: 1px solid transparent;
+        }
+        .pill-reached { background: rgba(251, 146, 60, 0.18); color: #c2410c; border-color: rgba(251, 146, 60, 0.45); }
+        .pill-near { background: rgba(250, 204, 21, 0.22); color: #a16207; border-color: rgba(250, 204, 21, 0.5); }
+        .pill-add { background: rgba(34, 197, 94, 0.16); color: #15803d; border-color: rgba(34, 197, 94, 0.4); }
+        .pill-reduce { background: rgba(239, 68, 68, 0.14); color: #b91c1c; border-color: rgba(239, 68, 68, 0.4); }
+        .pill-observe, .pill-stage { background: rgba(59, 130, 246, 0.14); color: #1d4ed8; border-color: rgba(59, 130, 246, 0.35); }
+        .pill-action { background: rgba(139, 92, 246, 0.14); color: #6d28d9; border-color: rgba(139, 92, 246, 0.35); }
+        .pill-etf { background: var(--hover-bg); color: var(--sub-text); border-color: var(--border-color); }
+        [data-theme="dark"] .pill-reached { color: #fdba74; }
+        [data-theme="dark"] .pill-near { color: #fde047; }
+        [data-theme="dark"] .pill-add { color: #86efac; }
+        [data-theme="dark"] .pill-reduce { color: #fca5a5; }
+        [data-theme="dark"] .pill-observe,
+        [data-theme="dark"] .pill-stage { color: #93c5fd; }
+        [data-theme="dark"] .pill-action { color: #c4b5fd; }
+
+        .ai-summary {
+            background: var(--hover-bg);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.86rem;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+        .ai-missing {
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+            padding: 10px 12px;
+            background: var(--hover-bg);
+            color: var(--sub-text);
+            font-size: 0.84rem;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+        .ai-block {
+            margin-top: 10px;
+            border-left: 3px solid #3b82f6;
+            border-radius: 4px;
+            background: var(--hover-bg);
+            padding: 9px 11px;
+            font-size: 0.84rem;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+        }
+        .ai-block-title {
+            font-weight: 700; margin: 0 0 4px;
+            display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+        }
+        .ai-line { margin: 4px 0 0; overflow-wrap: anywhere; }
+        .ai-line strong { color: var(--sub-text); font-weight: 700; }
+
+        .holding-list, .plan-list { display: flex; flex-direction: column; gap: 10px; }
+        .holding-card, .plan-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            background: var(--bg-color);
+            min-width: 0;
+        }
+        .holding-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px 10px;
+            margin-bottom: 10px;
+        }
+        .holding-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+        .stock-link {
+            background: none;
+            border: none;
+            padding: 0;
+            color: #2563eb;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            overflow-wrap: anywhere;
+            text-align: left;
+        }
+        .stock-link:hover { color: #1d4ed8; }
+        [data-theme="dark"] .stock-link { color: #93c5fd; }
+        [data-theme="dark"] .stock-link:hover { color: #bfdbfe; }
+
+        .mini-progress { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .mini-progress-track {
+            flex: 1;
+            height: 9px;
+            background: var(--border-color);
+            border-radius: 999px;
+            overflow: hidden;
+            min-width: 50px;
+        }
+        .mini-progress-fill { height: 100%; border-radius: 999px; }
+        .mini-progress-fill.reached { background: #fb923c; }
+        .mini-progress-fill.near { background: #facc15; }
+        .mini-progress-fill.normal { background: #60a5fa; }
+
+        .ma-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .ma-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            color: var(--sub-text);
+            overflow-wrap: anywhere;
+        }
+        .ma-badge.up { background: rgba(34, 197, 94, 0.16); color: #15803d; border-color: rgba(34, 197, 94, 0.4); }
+        .ma-badge.down { background: rgba(239, 68, 68, 0.14); color: #b91c1c; border-color: rgba(239, 68, 68, 0.4); }
+        [data-theme="dark"] .ma-badge.up { color: #86efac; }
+        [data-theme="dark"] .ma-badge.down { color: #fca5a5; }
+
+        .subsection { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .subsection + .subsection { border-top: 1px solid var(--border-color); padding-top: 14px; }
+        .subsection-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .subsection-head h3 { margin: 0; font-size: 0.95rem; }
+
+        .plan-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+        .plan-zone { font-weight: 700; font-size: 0.88rem; overflow-wrap: anywhere; }
+        .plan-amount { margin-left: auto; font-weight: 700; font-size: 0.9rem; color: #15803d; overflow-wrap: anywhere; }
+        [data-theme="dark"] .plan-amount { color: #86efac; }
+        .plan-line {
+            display: flex; gap: 8px; margin-top: 6px;
+            font-size: 0.84rem; line-height: 1.55; overflow-wrap: anywhere;
+        }
+        .plan-line-label {
+            flex: 0 0 auto; color: var(--sub-text);
+            font-weight: 700; font-size: 0.76rem; padding-top: 2px;
+        }
+        .plan-line-text { min-width: 0; overflow-wrap: anywhere; }
+        .empty-note { color: var(--sub-text); font-size: 0.84rem; padding: 8px 0; }
+
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            h1 { font-size: 1.4rem; }
+            .controls-card { padding: 12px; gap: 10px; }
+            .filter-panel { padding: 12px; }
+            .insight-card > summary { padding: 12px; font-size: 0.92rem; }
+            .insight-body { padding: 12px; gap: 12px; }
+            .stat-grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
+            .metric-grid { grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); }
+            .holding-card, .plan-item { padding: 10px; }
+            .plan-amount { margin-left: 0; width: 100%; }
+            .btn-theme { margin-left: 0; }
+        }
     </style>
 </head>
 <body>
@@ -398,6 +694,29 @@
     </div>
 </section>
 
+<section class="insights-section" id="portfolioInsights" aria-label="AI 投資組合分析">
+    <details class="insight-card" id="card0050" open>
+        <summary id="summary0050">🎯 0050 配置進度：讀取中...</summary>
+        <div class="insight-body" id="body0050">
+            <p class="muted">正在讀取 portfolio_metrics.json 與 AI 分析...</p>
+        </div>
+    </details>
+
+    <details class="insight-card" id="cardProfit">
+        <summary id="summaryProfit">💰 獲利了結提醒（已達標 0 檔／接近 0 檔）</summary>
+        <div class="insight-body" id="bodyProfit">
+            <p class="muted">正在讀取 portfolio_metrics.json 與 AI 分析...</p>
+        </div>
+    </details>
+
+    <details class="insight-card" id="cardAddStop">
+        <summary id="summaryAddStop">⚖️ 加碼／停損觀察（優先加碼 0 檔／留意停損 0 檔）</summary>
+        <div class="insight-body" id="bodyAddStop">
+            <p class="muted">正在讀取 portfolio_metrics.json 與 AI 分析...</p>
+        </div>
+    </details>
+</section>
+
 <div style="margin: 0 0 16px; color: var(--sub-text); font-size: 0.82rem;">
     📌 <b>P&L / <span class="eps-year-label"></span> EPS 進度</b> = 正損益 ÷ <span class="eps-year-label"></span> EPS 成長率。
     例如 P&L +12%、<span class="eps-year-label"></span> EPS ↑ +20% → 60%；100% 代表股價漲幅已追上 EPS 成長。
@@ -415,6 +734,9 @@
 let stockData = [];
 let sortKey = '';
 let sortAsc = true;
+let portfolioMetrics = null;
+let portfolioAi = null;
+const AI_MISSING_MESSAGE = "尚未產生 AI 分析";
 
 // ===== 動態年份：優先依 JSON 欄位（例如 26/27），否則依目前年份 =====
 const activeYears = { base: null };
@@ -473,15 +795,671 @@ function initYearContext(data) {
     initAdvFilterOptions();
 }
 
+async function fetchJson(url) {
+    const response = await fetch(url, { cache: "no-store" });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+}
+
 async function loadData() {
-    try {
-        const response = await fetch("inventory_eps_check.json?t=" + Date.now());
-        stockData = await response.json();
+    const ts = Date.now();
+    const [inventoryResult, metricsResult, aiResult] = await Promise.allSettled([
+        fetchJson(`inventory_eps_check.json?t=${ts}`),
+        fetchJson(`portfolio_metrics.json?t=${ts}`),
+        fetchJson(`portfolio_ai_analysis.json?t=${ts}`)
+    ]);
+
+    if (inventoryResult.status === "fulfilled" && Array.isArray(inventoryResult.value)) {
+        stockData = inventoryResult.value;
         initYearContext(stockData);
         applyFilters();
-    } catch (e) {
-        document.getElementById("updated").textContent = "資料載入失敗，請檢查 JSON 檔案。";
+    } else {
+        stockData = [];
+        applyFilters();
+        document.getElementById("updated").textContent = "持股資料載入失敗，請檢查 inventory_eps_check.json。";
     }
+
+    portfolioMetrics = metricsResult.status === "fulfilled" &&
+        metricsResult.value && typeof metricsResult.value === "object" &&
+        !Array.isArray(metricsResult.value) &&
+        metricsResult.value.module1_0050 &&
+        metricsResult.value.module2_profit_taking &&
+        metricsResult.value.module3_add_stop
+        ? metricsResult.value : null;
+
+    portfolioAi = aiResult.status === "fulfilled" &&
+        aiResult.value && typeof aiResult.value === "object" &&
+        !Array.isArray(aiResult.value)
+        ? aiResult.value : null;
+
+    renderPortfolioInsights();
+}
+
+// ===== 投資組合 AI 分析卡片渲染（全部使用 textContent，避免注入） =====
+function createEl(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined && text !== null) el.textContent = String(text);
+    return el;
+}
+
+function toFiniteNumber(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const num = typeof value === "number" ? value : Number(String(value).replace(/,/g, ""));
+    return Number.isFinite(num) ? num : null;
+}
+
+function clampValue(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+}
+
+function fmtFixed(value, digits = 2) {
+    const num = toFiniteNumber(value);
+    return num === null ? "—" : num.toFixed(digits);
+}
+
+function fmtNumber(value, digits = 0) {
+    const num = toFiniteNumber(value);
+    if (num === null) return "—";
+    return num.toLocaleString("zh-TW", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+    });
+}
+
+function fmtPct(value, digits = 2, signed = false) {
+    const num = toFiniteNumber(value);
+    if (num === null) return "—";
+    const prefix = signed && num > 0 ? "+" : "";
+    return prefix + num.toFixed(digits) + "%";
+}
+
+function fmtTargetPct(value) {
+    const num = toFiniteNumber(value);
+    if (num === null) return "—";
+    return (Number.isInteger(num) ? String(num) : num.toFixed(1)) + "%";
+}
+
+function fmtAmount(value, digits = 1) {
+    const num = toFiniteNumber(value);
+    if (num === null) return "—";
+    return num.toLocaleString("zh-TW", { maximumFractionDigits: digits }) + " 元";
+}
+
+function fmtWan(value) {
+    const num = toFiniteNumber(value);
+    if (num === null) return "—";
+    return (num / 10000).toLocaleString("zh-TW", { maximumFractionDigits: 1 }) + " 萬";
+}
+
+function fmtPrice(value) {
+    const num = toFiniteNumber(value);
+    if (num === null) return "—";
+    return num.toLocaleString("zh-TW", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function pnlTextClass(value) {
+    const num = toFiniteNumber(value);
+    if (num === null) return "";
+    if (num > 0) return "value-pos";
+    if (num < 0) return "value-neg";
+    return "";
+}
+
+function maBadgeState(aboveValue) {
+    if (aboveValue === true || aboveValue === "true") return { text: "站上", cls: "up" };
+    if (aboveValue === false || aboveValue === "false") return { text: "跌破", cls: "down" };
+    return { text: "—", cls: "" };
+}
+
+function appendMaBadges(container, item) {
+    const wrap = createEl("div", "ma-badges");
+    [
+        ["MA20", "above_ma20"],
+        ["MA60", "above_ma60"],
+        ["MA120", "above_ma120"],
+        ["MA240", "above_ma240"]
+    ].forEach(([label, key]) => {
+        const state = maBadgeState(item ? item[key] : null);
+        wrap.appendChild(createEl("span", `ma-badge ${state.cls}`.trim(), `${label}：${state.text}`));
+    });
+    container.appendChild(wrap);
+}
+
+function createMetricCell(label, value, opts = {}) {
+    const cell = createEl("div", "metric-cell");
+    cell.appendChild(createEl("div", "metric-label", label));
+    cell.appendChild(createEl("div", `metric-value ${opts.valueClass || ""}`.trim(), value));
+    if (opts.sub) cell.appendChild(createEl("div", "metric-sub", opts.sub));
+    return cell;
+}
+
+function createStatBox(label, value, opts = {}) {
+    const box = createEl("div", "stat-box");
+    box.appendChild(createEl("div", "stat-label", label));
+    box.appendChild(createEl("div", `stat-value ${opts.valueClass || ""}`.trim(), value));
+    if (opts.sub) box.appendChild(createEl("div", "stat-sub", opts.sub));
+    return box;
+}
+
+function getAiModule(moduleKey) {
+    if (!portfolioAi || typeof portfolioAi !== "object") return null;
+    const mod = portfolioAi[moduleKey];
+    return mod && typeof mod === "object" && !Array.isArray(mod) ? mod : null;
+}
+
+function createAiMissing(message = AI_MISSING_MESSAGE) {
+    return createEl("div", "ai-missing", message);
+}
+
+function createStockButton(stock, name) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "stock-link";
+    btn.textContent = name ? `${stock} ${name}` : String(stock);
+    btn.title = "點擊帶入下方主表格搜尋並定位";
+    btn.addEventListener("click", () => searchStock(stock));
+    return btn;
+}
+
+function searchStock(stock) {
+    const code = String(stock || "").trim();
+    if (!code) return;
+    const searchInput = document.getElementById("search");
+    searchInput.value = code;
+    applyFilters();
+    const tableContainer = document.querySelector(".table-container");
+    if (tableContainer) tableContainer.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderModule1(metrics, ai) {
+    const summaryEl = document.getElementById("summary0050");
+    const body = document.getElementById("body0050");
+    body.replaceChildren();
+
+    if (!metrics || !metrics.module1_0050) {
+        summaryEl.textContent = "🎯 0050 配置進度：尚無 metrics 資料";
+        body.appendChild(createEl("p", "muted", "尚未載入 portfolio_metrics.json，無法顯示 0050 配置進度。"));
+        return;
+    }
+
+    const m1 = metrics.module1_0050;
+    summaryEl.textContent = `🎯 0050 配置進度：目前 ${fmtPct(m1.current_weight_pct, 1)} → 目標 ${fmtTargetPct(m1.target_weight_pct)}（靜態差額 ${fmtWan(m1.static_gap_amount)}）`;
+
+    const currentWeight = toFiniteNumber(m1.current_weight_pct);
+    const targetWeight = toFiniteNumber(m1.target_weight_pct);
+    const progressBlock = createEl("div", "alloc-progress-block");
+    const progressHead = createEl("div", "alloc-progress-head");
+    progressHead.appendChild(createEl("span", "", `目前權重 ${fmtPct(m1.current_weight_pct, 2)}`));
+    let gapText = "";
+    if (currentWeight !== null && targetWeight !== null) {
+        const diff = targetWeight - currentWeight;
+        gapText = diff > 0 ? `（尚差 ${fmtFixed(diff, 2)} 個百分點）` : "（已達或超過目標）";
+    }
+    progressHead.appendChild(createEl("span", "muted", `目標 ${fmtTargetPct(m1.target_weight_pct)}${gapText}`));
+    progressBlock.appendChild(progressHead);
+
+    const track = createEl("div", "alloc-progress-track");
+    track.setAttribute("role", "progressbar");
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", "100");
+    track.setAttribute("aria-valuenow", String(currentWeight ?? 0));
+    track.setAttribute("aria-label", "0050 目前權重");
+    const fill = createEl("div", "alloc-progress-fill");
+    fill.style.width = `${clampValue(currentWeight ?? 0, 0, 100)}%`;
+    track.appendChild(fill);
+    if (targetWeight !== null) {
+        const marker = createEl("div", "alloc-progress-target");
+        marker.style.left = `${clampValue(targetWeight, 0, 100)}%`;
+        track.appendChild(marker);
+    }
+    progressBlock.appendChild(track);
+
+    const legend = createEl("div", "alloc-progress-legend");
+    const currentLegend = createEl("span");
+    currentLegend.appendChild(createEl("span", "legend-dot current"));
+    currentLegend.appendChild(document.createTextNode(`目前權重 ${fmtPct(m1.current_weight_pct, 1)}`));
+    const targetLegend = createEl("span");
+    targetLegend.appendChild(createEl("span", "legend-dot target"));
+    targetLegend.appendChild(document.createTextNode(`目標 ${fmtTargetPct(m1.target_weight_pct)}`));
+    legend.append(currentLegend, targetLegend);
+    if (currentWeight !== null && targetWeight && targetWeight > 0) {
+        legend.appendChild(createEl("span", "", `目標達成率 ${fmtFixed((currentWeight / targetWeight) * 100, 1)}%`));
+    }
+    progressBlock.appendChild(legend);
+    body.appendChild(progressBlock);
+
+    const stats = createEl("div", "stat-grid");
+    stats.appendChild(createStatBox("目前投入成本（0050）", fmtAmount(m1.current_cost)));
+    stats.appendChild(createStatBox("總投入成本", fmtAmount(m1.total_invested)));
+    stats.appendChild(createStatBox(`目標配置金額（${fmtTargetPct(m1.target_weight_pct)}）`, fmtAmount(m1.target_amount_static), { sub: "依目前總投入成本計算" }));
+    stats.appendChild(createStatBox("目前市值", fmtAmount(m1.market_value)));
+    stats.appendChild(createStatBox("靜態差額", fmtAmount(m1.static_gap_amount), { sub: "維持其他持股不變" }));
+    stats.appendChild(createStatBox("只買 0050 動態差額", fmtAmount(m1.buy_only_dynamic_gap_amount), { sub: "買入後總投入同步增加" }));
+    stats.appendChild(createStatBox("未實現損益", `${fmtAmount(m1.pnl_amount)}（${fmtPct(m1.unrealized_pnl_pct, 2)}）`, { valueClass: pnlTextClass(m1.unrealized_pnl_pct) }));
+    stats.appendChild(createStatBox("目前股價 / 平均成本", `${fmtPrice(m1.current_price)} / ${fmtPrice(m1.avg_cost)}`, { sub: `持股 ${fmtNumber(m1.qty, 0)} 股` }));
+    body.appendChild(stats);
+
+    const maWrap = createEl("div", "subsection");
+    maWrap.appendChild(createEl("h3", "section-title", "目前股價與均線位階"));
+    const ma = m1.ma || {};
+    const maGrid = createEl("div", "metric-grid");
+    maGrid.appendChild(createMetricCell("均線位置", ma.ma_position || "資料不足"));
+    [
+        ["MA20", "ma20", "above_ma20"],
+        ["MA60", "ma60", "above_ma60"],
+        ["MA120", "ma120", "above_ma120"],
+        ["MA240", "ma240", "above_ma240"]
+    ].forEach(([label, valueKey, aboveKey]) => {
+        const value = toFiniteNumber(ma[valueKey]);
+        const state = maBadgeState(ma[aboveKey]);
+        const stateLabel = value === null && state.cls === "" ? "資料不足" : state.text;
+        maGrid.appendChild(createMetricCell(label, value === null ? "—" : fmtPrice(value), { sub: stateLabel }));
+    });
+    const pp = m1.price_position || {};
+    maGrid.appendChild(createMetricCell("52 週高點", fmtPrice(pp.high_52w)));
+    maGrid.appendChild(createMetricCell("52 週低點", fmtPrice(pp.low_52w)));
+    maGrid.appendChild(createMetricCell(
+        "52 週區間位置",
+        pp.range_position_pct !== null && pp.range_position_pct !== undefined ? fmtPct(pp.range_position_pct, 1) : "—",
+        { sub: pp.position_status || "資料不足" }
+    ));
+    maWrap.appendChild(maGrid);
+    if (m1.valuation_note) maWrap.appendChild(createEl("p", "muted", m1.valuation_note));
+    body.appendChild(maWrap);
+
+    const aiWrap = createEl("div", "subsection");
+    const aiHead = createEl("div", "subsection-head");
+    aiHead.appendChild(createEl("h3", "section-title", "AI 每日分批買入操作建議"));
+    aiWrap.appendChild(aiHead);
+
+    const aiModule = getAiModule("module1_0050");
+    if (!aiModule) {
+        aiWrap.appendChild(createAiMissing(`${AI_MISSING_MESSAGE}（目前僅顯示 Python 精算數字）`));
+        body.appendChild(aiWrap);
+        return;
+    }
+
+    if (aiModule.summary) aiWrap.appendChild(createEl("div", "ai-summary", aiModule.summary));
+    const plans = Array.isArray(aiModule.daily_plan) ? aiModule.daily_plan : [];
+    if (!plans.length) {
+        aiWrap.appendChild(createEl("p", "muted", "AI 分析未提供分批買入階段。"));
+    } else {
+        const total = plans.reduce((sum, plan) => sum + (toFiniteNumber(plan && plan.amount) || 0), 0);
+        aiWrap.appendChild(createEl("p", "muted", `AI 規劃共 ${plans.length} 個階段，合計 ${fmtAmount(total)}`));
+        const list = createEl("div", "plan-list");
+        plans.forEach((plan, index) => {
+            const item = createEl("div", "plan-item");
+            const head = createEl("div", "plan-head");
+            const stage = toFiniteNumber(plan && plan.stage);
+            head.appendChild(createEl("span", "pill pill-stage", `第 ${stage !== null ? stage : index + 1} 階段`));
+            head.appendChild(createEl("span", "plan-zone", plan && plan.price_zone ? plan.price_zone : "—"));
+            head.appendChild(createEl("span", "plan-amount", fmtAmount(plan && plan.amount)));
+            item.appendChild(head);
+
+            const triggerLine = createEl("div", "plan-line");
+            triggerLine.appendChild(createEl("span", "plan-line-label", "觸發"));
+            triggerLine.appendChild(createEl("span", "plan-line-text", plan && plan.trigger ? plan.trigger : "—"));
+            item.appendChild(triggerLine);
+
+            const rationaleLine = createEl("div", "plan-line");
+            rationaleLine.appendChild(createEl("span", "plan-line-label", "理由"));
+            rationaleLine.appendChild(createEl("span", "plan-line-text", plan && plan.rationale ? plan.rationale : "—"));
+            item.appendChild(rationaleLine);
+            list.appendChild(item);
+        });
+        aiWrap.appendChild(list);
+    }
+    body.appendChild(aiWrap);
+}
+
+function renderModule2(metrics, ai) {
+    const card = document.getElementById("cardProfit");
+    const summaryEl = document.getElementById("summaryProfit");
+    const body = document.getElementById("bodyProfit");
+    body.replaceChildren();
+
+    if (!metrics || !metrics.module2_profit_taking) {
+        summaryEl.textContent = "💰 獲利了結提醒（已達標 0 檔／接近 0 檔）";
+        body.appendChild(createEl("p", "muted", "尚未載入 portfolio_metrics.json，無法顯示獲利了結提醒。"));
+        card.open = false;
+        return;
+    }
+
+    const m2 = metrics.module2_profit_taking;
+    const grouped = m2.grouped || {};
+    const reached = Array.isArray(grouped.reached) ? grouped.reached : [];
+    const near = Array.isArray(grouped.near) ? grouped.near : [];
+    summaryEl.textContent = `💰 獲利了結提醒（已達標 ${reached.length} 檔／接近 ${near.length} 檔）`;
+    card.open = reached.length > 0 || near.length > 0;
+
+    if (m2.criterion) body.appendChild(createEl("p", "muted", m2.criterion));
+
+    const aiModule = getAiModule("module2_profit_taking");
+    const aiItems = aiModule && Array.isArray(aiModule.items) ? aiModule.items : [];
+    const aiItemByStock = new Map();
+    aiItems.forEach(item => {
+        if (item && typeof item === "object" && item.stock !== undefined && item.stock !== null) {
+            aiItemByStock.set(String(item.stock), item);
+        }
+    });
+    if (aiModule && aiModule.summary) body.appendChild(createEl("div", "ai-summary", aiModule.summary));
+
+    const renderGroup = (title, items, statusKey) => {
+        const section = createEl("div", "subsection");
+        const head = createEl("div", "subsection-head");
+        head.appendChild(createEl("h3", "section-title", title));
+        head.appendChild(createEl("span", "pill pill-etf", `${items.length} 檔`));
+        section.appendChild(head);
+
+        if (!items.length) {
+            section.appendChild(createEl("div", "empty-note", statusKey === "reached" ? "目前沒有已達標持股。" : "目前沒有接近達標持股。"));
+            return section;
+        }
+
+        const list = createEl("div", "holding-list");
+        items.forEach(item => {
+            const holding = createEl("div", "holding-card");
+            const headRow = createEl("div", "holding-head");
+            const titleWrap = createEl("div", "holding-title");
+            titleWrap.appendChild(createStockButton(item.stock, item.name));
+            headRow.appendChild(titleWrap);
+            const isReached = statusKey === "reached";
+            headRow.appendChild(createEl("span", `pill ${isReached ? "pill-reached" : "pill-near"}`, isReached ? "已達標" : "接近達標"));
+            holding.appendChild(headRow);
+
+            const grid = createEl("div", "metric-grid");
+            grid.appendChild(createMetricCell("未實現報酬率", fmtPct(item.pnl_pct, 2, true), { valueClass: pnlTextClass(item.pnl_pct) }));
+            grid.appendChild(createMetricCell("2026 預估 EPS 成長", fmtPct(item.growth_26, 1, true)));
+            grid.appendChild(createMetricCell("2027 預估 EPS 成長", fmtPct(item.growth_27, 1, true)));
+
+            const progressCell = createEl("div", "metric-cell");
+            progressCell.appendChild(createEl("div", "metric-label", "目標達成進度"));
+            const progressVal = toFiniteNumber(item.progress_pct);
+            const progressWrap = createEl("div", "mini-progress");
+            const progressTrack = createEl("div", "mini-progress-track");
+            const progressFill = createEl("div", `mini-progress-fill ${isReached ? "reached" : "near"}`);
+            progressFill.style.width = `${clampValue(progressVal ?? 0, 0, 100)}%`;
+            progressTrack.appendChild(progressFill);
+            progressWrap.appendChild(progressTrack);
+            progressWrap.appendChild(createEl("span", "metric-value", fmtPct(item.progress_pct, 2)));
+            progressCell.appendChild(progressWrap);
+            if (item.target_year_used !== null && item.target_year_used !== undefined) {
+                const reachedYears = Array.isArray(item.reached_years) && item.reached_years.length
+                    ? `（達標年：${item.reached_years.join("、")}）` : "";
+                progressCell.appendChild(createEl(
+                    "div",
+                    "metric-sub",
+                    `${item.target_year_used} 年目標成長 ${fmtPct(item.target_growth_pct_used, 1)}${reachedYears}`
+                ));
+            } else {
+                progressCell.appendChild(createEl("div", "metric-sub", "無有效成長率目標"));
+            }
+            grid.appendChild(progressCell);
+            holding.appendChild(grid);
+
+            const aiItem = aiItemByStock.get(String(item.stock));
+            if (!aiModule) {
+                holding.appendChild(createAiMissing(`${AI_MISSING_MESSAGE}（以下為 Python 精算數字）`));
+            } else if (!aiItem) {
+                holding.appendChild(createAiMissing("AI 分析未提供此檔建議"));
+            } else {
+                const aiBlock = createEl("div", "ai-block");
+                const aiTitle = createEl("div", "ai-block-title");
+                aiTitle.appendChild(createEl("span", "", "AI 建議"));
+                if (aiItem.action) {
+                    const actionText = String(aiItem.action);
+                    const pillClass = actionText.includes("獲利") || actionText.includes("停利") ? "pill-action" : "pill-observe";
+                    aiTitle.appendChild(createEl("span", `pill ${pillClass}`, actionText));
+                }
+                aiBlock.appendChild(aiTitle);
+                if (aiItem.key_trigger) {
+                    const triggerLine = createEl("p", "ai-line");
+                    triggerLine.appendChild(createEl("strong", "", "關鍵觸發："));
+                    triggerLine.appendChild(document.createTextNode(String(aiItem.key_trigger)));
+                    aiBlock.appendChild(triggerLine);
+                }
+                if (aiItem.advice) {
+                    const adviceLine = createEl("p", "ai-line");
+                    adviceLine.appendChild(createEl("strong", "", "操作建議："));
+                    adviceLine.appendChild(document.createTextNode(String(aiItem.advice)));
+                    aiBlock.appendChild(adviceLine);
+                }
+                holding.appendChild(aiBlock);
+            }
+            list.appendChild(holding);
+        });
+        section.appendChild(list);
+        return section;
+    };
+
+    body.appendChild(renderGroup("已達標持股", reached, "reached"));
+    body.appendChild(renderGroup("接近達標持股", near, "near"));
+}
+
+function m3BadgeClass(label) {
+    if (!label) return "pill-etf";
+    const text = String(label);
+    if (text.includes("優先加碼") || text.includes("可分批加碼")) return "pill-add";
+    if (text.includes("減碼") || text.includes("停損")) return "pill-reduce";
+    return "pill-observe";
+}
+
+function resolveCandidatePool(poolIds, byStock) {
+    if (!Array.isArray(poolIds)) return [];
+    const seen = new Set();
+    const result = [];
+    poolIds.forEach(id => {
+        const key = String(id);
+        if (seen.has(key)) return;
+        seen.add(key);
+        const item = byStock.get(key);
+        if (item) result.push(item);
+    });
+    return result;
+}
+
+function renderModule3(metrics, ai) {
+    const summaryEl = document.getElementById("summaryAddStop");
+    const body = document.getElementById("bodyAddStop");
+    body.replaceChildren();
+
+    if (!metrics || !metrics.module3_add_stop) {
+        summaryEl.textContent = "⚖️ 加碼／停損觀察（優先加碼 0 檔／留意停損 0 檔）";
+        body.appendChild(createEl("p", "muted", "尚未載入 portfolio_metrics.json，無法顯示加碼／停損觀察。"));
+        return;
+    }
+
+    const m3 = metrics.module3_add_stop;
+    const candidates = Array.isArray(m3.candidates) ? m3.candidates : [];
+    const byStock = new Map();
+    candidates.forEach(item => {
+        if (item && typeof item === "object" && item.stock !== undefined && item.stock !== null) {
+            byStock.set(String(item.stock), item);
+        }
+    });
+    const addPool = resolveCandidatePool(m3.top_add_stocks, byStock);
+    const reducePool = resolveCandidatePool(m3.top_reduce_stocks, byStock);
+
+    const aiModule = getAiModule("module3_add_stop");
+    const aiAddList = aiModule && Array.isArray(aiModule.add_candidates) ? aiModule.add_candidates : null;
+    const aiReduceList = aiModule && Array.isArray(aiModule.reduce_or_stoploss) ? aiModule.reduce_or_stoploss : null;
+
+    const toEntries = (aiList, fallbackPool) => {
+        if (aiList) {
+            const entries = [];
+            aiList.forEach(aiItem => {
+                if (!aiItem || typeof aiItem !== "object" || aiItem.stock === undefined || aiItem.stock === null) return;
+                const metricItem = byStock.get(String(aiItem.stock));
+                if (metricItem) entries.push({ metrics: metricItem, ai: aiItem });
+            });
+            return entries;
+        }
+        return fallbackPool.map(metricItem => ({ metrics: metricItem, ai: null }));
+    };
+
+    const addEntries = toEntries(aiAddList, addPool);
+    const reduceEntries = toEntries(aiReduceList, reducePool);
+    summaryEl.textContent = `⚖️ 加碼／停損觀察（優先加碼 ${addEntries.length} 檔／留意停損 ${reduceEntries.length} 檔）`;
+
+    if (m3.criterion) body.appendChild(createEl("p", "muted", m3.criterion));
+    if (m3.pe_valuation_note) body.appendChild(createEl("p", "muted", m3.pe_valuation_note));
+    if (aiModule && aiModule.summary) {
+        body.appendChild(createEl("div", "ai-summary", aiModule.summary));
+    } else if (!aiModule) {
+        body.appendChild(createAiMissing(`${AI_MISSING_MESSAGE}（以下先顯示 Python 精算的候選池資料）`));
+    }
+
+    const renderStockSection = (title, entries, kind, poolRule) => {
+        const section = createEl("div", "subsection");
+        const head = createEl("div", "subsection-head");
+        head.appendChild(createEl("h3", "section-title", title));
+        head.appendChild(createEl("span", "pill pill-etf", `${entries.length} 檔`));
+        section.appendChild(head);
+        if (poolRule) section.appendChild(createEl("p", "muted", poolRule));
+
+        if (!entries.length) {
+            section.appendChild(createEl("div", "empty-note", `目前沒有${title}。`));
+            return section;
+        }
+
+        const list = createEl("div", "holding-list");
+        entries.forEach(({ metrics: item, ai: aiItem }) => {
+            const holding = createEl("div", "holding-card");
+            const headRow = createEl("div", "holding-head");
+            const titleWrap = createEl("div", "holding-title");
+            titleWrap.appendChild(createStockButton(item.stock, item.name));
+            headRow.appendChild(titleWrap);
+
+            const badges = createEl("div", "holding-title");
+            const label = aiItem ? (kind === "add" ? aiItem.rating : aiItem.action) : (kind === "add" ? "加碼候選" : "減碼／停損候選");
+            if (label) badges.appendChild(createEl("span", `pill ${m3BadgeClass(label)}`, label));
+            const score = kind === "add" ? toFiniteNumber(item.add_potential_score) : toFiniteNumber(item.weakness_score);
+            if (score !== null) {
+                badges.appendChild(createEl("span", "pill pill-etf", `${kind === "add" ? "加碼潛力" : "弱勢"}分數 ${fmtFixed(score, 2)}`));
+            }
+            headRow.appendChild(badges);
+            holding.appendChild(headRow);
+
+            const grid = createEl("div", "metric-grid");
+            grid.appendChild(createMetricCell("未實現報酬率", fmtPct(item.pnl_pct, 2, true), { valueClass: pnlTextClass(item.pnl_pct) }));
+            grid.appendChild(createMetricCell(
+                "EPS 成長（26/27/28）",
+                `${fmtPct(item.growth_26, 1, true)} / ${fmtPct(item.growth_27, 1, true)} / ${fmtPct(item.growth_28, 1, true)}`
+            ));
+            grid.appendChild(createMetricCell(
+                "預估 PE（26/27/28）",
+                `${fmtFixed(item.pe_26, 2)} / ${fmtFixed(item.pe_27, 2)} / ${fmtFixed(item.pe_28, 2)}`
+            ));
+            grid.appendChild(createMetricCell(
+                "PE 收斂（26→27 / 27→28）",
+                `${fmtPct(item.pe_convergence_26_27_pct, 2)} / ${fmtPct(item.pe_convergence_27_28_pct, 2)}`
+            ));
+            grid.appendChild(createMetricCell(
+                "PEG（26/27/28）",
+                `${fmtFixed(item.peg_26, 3)} / ${fmtFixed(item.peg_27, 3)} / ${fmtFixed(item.peg_28, 3)}`
+            ));
+            const accel = toFiniteNumber(item.growth_acceleration_27_minus_26);
+            grid.appendChild(createMetricCell(
+                "成長趨勢",
+                item.growth_trend || "資料不足",
+                { sub: accel === null ? "YoY27−YoY26：—" : `YoY27−YoY26：${accel > 0 ? "+" : ""}${fmtFixed(accel, 1)} 個百分點` }
+            ));
+            grid.appendChild(createMetricCell(
+                "MA 均線狀態",
+                item.ma_position || "資料不足",
+                { sub: `站上 ${fmtNumber(item.above_ma_count, 0)}／已知 ${fmtNumber(item.ma_known_count, 0)} 條` }
+            ));
+            holding.appendChild(grid);
+            appendMaBadges(holding, item);
+
+            if (item.eps_report_date || item.eps_source) {
+                holding.appendChild(createEl(
+                    "div",
+                    "metric-sub",
+                    `EPS 資料：${item.eps_report_date || "—"}${item.eps_source ? `（${item.eps_source}）` : ""}`
+                ));
+            }
+
+            if (!aiModule) {
+                holding.appendChild(createAiMissing(`${AI_MISSING_MESSAGE}（目前顯示 Python 候選池資料）`));
+            } else if (!aiItem) {
+                holding.appendChild(createAiMissing("AI 分析未提供此檔建議"));
+            } else {
+                const aiBlock = createEl("div", "ai-block");
+                const aiTitle = createEl("div", "ai-block-title");
+                aiTitle.appendChild(createEl("span", "", kind === "add" ? "AI 加碼分析" : "AI 減碼／停損分析"));
+                aiBlock.appendChild(aiTitle);
+                if (aiItem.conditions) {
+                    const conditionLine = createEl("p", "ai-line");
+                    conditionLine.appendChild(createEl("strong", "", "條件："));
+                    conditionLine.appendChild(document.createTextNode(String(aiItem.conditions)));
+                    aiBlock.appendChild(conditionLine);
+                }
+                if (aiItem.advice) {
+                    const adviceLine = createEl("p", "ai-line");
+                    adviceLine.appendChild(createEl("strong", "", "理由："));
+                    adviceLine.appendChild(document.createTextNode(String(aiItem.advice)));
+                    aiBlock.appendChild(adviceLine);
+                }
+                holding.appendChild(aiBlock);
+            }
+            list.appendChild(holding);
+        });
+        section.appendChild(list);
+        return section;
+    };
+
+    body.appendChild(renderStockSection("優先加碼候選", addEntries, "add", m3.add_pool_rule));
+    body.appendChild(renderStockSection("減碼／停損觀察", reduceEntries, "reduce", m3.reduce_pool_rule));
+
+    const etfSection = createEl("div", "subsection");
+    const etfHead = createEl("div", "subsection-head");
+    etfHead.appendChild(createEl("h3", "section-title", "ETF（無 EPS 基本面）"));
+    const etfs = Array.isArray(m3.etf_without_eps) ? m3.etf_without_eps : [];
+    etfHead.appendChild(createEl("span", "pill pill-etf", `${etfs.length} 檔`));
+    etfSection.appendChild(etfHead);
+    etfSection.appendChild(createEl("p", "muted", "ETF 無 EPS 基本面，不列入 PE／PEG 加碼或停損評分，以下僅顯示持股報酬與均線狀態。"));
+
+    if (!etfs.length) {
+        etfSection.appendChild(createEl("div", "empty-note", "目前沒有 ETF 持股。"));
+    } else {
+        const etfList = createEl("div", "holding-list");
+        etfs.forEach(item => {
+            const holding = createEl("div", "holding-card");
+            const headRow = createEl("div", "holding-head");
+            const titleWrap = createEl("div", "holding-title");
+            titleWrap.appendChild(createStockButton(item.stock, item.name));
+            headRow.appendChild(titleWrap);
+            headRow.appendChild(createEl("span", "pill pill-etf", "無 EPS 基本面"));
+            holding.appendChild(headRow);
+
+            const grid = createEl("div", "metric-grid");
+            grid.appendChild(createMetricCell("未實現報酬率", fmtPct(item.pnl_pct, 2, true), { valueClass: pnlTextClass(item.pnl_pct) }));
+            grid.appendChild(createMetricCell("目前股價 / 平均成本", `${fmtPrice(item.price_est)} / ${fmtPrice(item.avg_cost)}`));
+            grid.appendChild(createMetricCell(
+                "MA 均線狀態",
+                item.ma_position || "資料不足",
+                { sub: `站上 ${fmtNumber(item.above_ma_count, 0)}／已知 ${fmtNumber(item.ma_known_count, 0)} 條` }
+            ));
+            const high52 = toFiniteNumber(item.high_52w);
+            const low52 = toFiniteNumber(item.low_52w);
+            if (high52 !== null || low52 !== null) {
+                grid.appendChild(createMetricCell("52 週高／低", `${fmtPrice(high52)} / ${fmtPrice(low52)}`));
+            }
+            holding.appendChild(grid);
+            appendMaBadges(holding, item);
+            etfList.appendChild(holding);
+        });
+        etfSection.appendChild(etfList);
+    }
+    body.appendChild(etfSection);
+}
+
+function renderPortfolioInsights() {
+    renderModule1(portfolioMetrics, portfolioAi);
+    renderModule2(portfolioMetrics, portfolioAi);
+    renderModule3(portfolioMetrics, portfolioAi);
 }
 
 function getPnlClass(val) {
