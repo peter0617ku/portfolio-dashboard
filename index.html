@@ -153,7 +153,7 @@
         .pe-green { background-color: rgba(187, 247, 208, 0.6); } /* 括號內 < 括號外 (淺綠) */
         .pe-red { background-color: rgba(254, 202, 202, 0.6); }   /* 括號內 > 括號外 (淺紅) */
 
-        /* P&L 相對 26 EPS 成長的達成進度 */
+        /* P&L 相對今年 EPS 成長的達成進度 */
         .progress-cell {
             min-width: 150px;
         }
@@ -245,6 +245,7 @@
             margin: 0 0 4px; font-size: 0.95rem;
             display: flex; justify-content: space-between; align-items: center; gap: 8px;
         }
+        .year-filter-fields { display: flex; flex-direction: column; gap: 5px; }
         .filter-group label { font-size: 0.78rem; font-weight: bold; color: var(--sub-text); margin-top: 4px; }
         .filter-group label.is-configured-label { color: #15803d; }
         .filter-group select.is-configured {
@@ -364,24 +365,17 @@
 
     <div class="preset-row">
         <span class="preset-label reverse">淘汰檢視</span>
-        <button type="button" class="preset-btn reverse" data-preset="r_divergence" title="26 PE ≤ 20、27 PE ≥ 25、27 EPS 成長 ≤ 10%">估值發散</button>
-        <button type="button" class="preset-btn reverse" data-preset="r_expensive" title="27 PE ≥ 25、27 EPS 成長 ≤ 20%">高價低成長</button>
-        <button type="button" class="preset-btn reverse" data-preset="r_highpe" title="26 PE ≥ 30、27 PE ≥ 30">高本益比</button>
-        <button type="button" class="preset-btn reverse" data-preset="r_decline" title="26、27 EPS 成長皆 ≤ 10%">成長衰退</button>
-        <button type="button" class="preset-btn reverse" data-preset="r_risk" title="27 PE ≥ 30、27 EPS 成長 ≤ 30%">高位風險名單</button>
+        <button type="button" class="preset-btn reverse" data-preset="r_divergence" title="估值發散">估值發散</button>
+        <button type="button" class="preset-btn reverse" data-preset="r_expensive" title="高價低成長">高價低成長</button>
+        <button type="button" class="preset-btn reverse" data-preset="r_highpe" title="高本益比">高本益比</button>
+        <button type="button" class="preset-btn reverse" data-preset="r_decline" title="成長衰退">成長衰退</button>
+        <button type="button" class="preset-btn reverse" data-preset="r_risk" title="高位風險名單">高位風險名單</button>
     </div>
 
     <div class="filter-grid">
         <div class="filter-group">
             <h3>本益比 PE</h3>
-            <label for="pe26Min">2026 PE 下限</label>
-            <select id="pe26Min"></select>
-            <label for="pe26Max">2026 PE 上限</label>
-            <select id="pe26Max"></select>
-            <label for="pe27Min">2027 PE 下限</label>
-            <select id="pe27Min"></select>
-            <label for="pe27Max">2027 PE 上限</label>
-            <select id="pe27Max"></select>
+            <div class="year-filter-fields" id="peFilterFields"></div>
             <label for="peType">PE 欄位版本</label>
             <select id="peType">
                 <option value="raw">原始本益比</option>
@@ -392,14 +386,7 @@
 
         <div class="filter-group">
             <h3>EPS 成長率 YoY (%)</h3>
-            <label for="eps26Min">2026 EPS 成長 下限</label>
-            <select id="eps26Min"></select>
-            <label for="eps26Max">2026 EPS 成長 上限</label>
-            <select id="eps26Max"></select>
-            <label for="eps27Min">2027 EPS 成長 下限</label>
-            <select id="eps27Min"></select>
-            <label for="eps27Max">2027 EPS 成長 上限</label>
-            <select id="eps27Max"></select>
+            <div class="year-filter-fields" id="epsFilterFields"></div>
             <p class="hint">負成長可用負數門檻篩選；ETF 等沒有 EPS 資料的標的，在設定此條件後會被排除。</p>
         </div>
     </div>
@@ -412,9 +399,9 @@
 </section>
 
 <div style="margin: 0 0 16px; color: var(--sub-text); font-size: 0.82rem;">
-    📌 <b>P&L / 26 EPS 進度</b> = 正損益 ÷ 26 EPS 成長率。
-    例如 P&L +12%、26 EPS ↑ +20% → 60%；100% 代表股價漲幅已追上 EPS 成長。
-    僅對正損益且 26 EPS 成長為正數的標的顯示。
+    📌 <b>P&L / <span class="eps-year-label"></span> EPS 進度</b> = 正損益 ÷ <span class="eps-year-label"></span> EPS 成長率。
+    例如 P&L +12%、<span class="eps-year-label"></span> EPS ↑ +20% → 60%；100% 代表股價漲幅已追上 EPS 成長。
+    僅對正損益且 <span class="eps-year-label"></span> EPS 成長為正數的標的顯示。
 </div>
 
 <div class="table-container">
@@ -429,10 +416,68 @@ let stockData = [];
 let sortKey = '';
 let sortAsc = true;
 
+// ===== 動態年份：優先依 JSON 欄位（例如 26/27），否則依目前年份 =====
+const activeYears = { base: null };
+
+function getShortYear(fullYear) {
+    return String(fullYear % 100);
+}
+
+function getBaseYear() {
+    return activeYears.base ?? new Date().getFullYear();
+}
+
+function getActiveShortYears() {
+    const base = getBaseYear();
+    return [getShortYear(base), getShortYear(base + 1)];
+}
+
+function detectBaseYearFromData(data) {
+    const found = new Set();
+    (data || []).forEach(row => {
+        Object.keys(row || {}).forEach(key => {
+            const normalized = key.replace(/\s/g, '').toUpperCase();
+            const m = normalized.match(/^(\d{2})(?:EPS|PE)/);
+            if (m) found.add(parseInt(m[1], 10));
+        });
+    });
+    if (!found.size) return null;
+    return 2000 + Math.min(...found);
+}
+
+function buildYearFilterFields() {
+    const base = getBaseYear();
+    const years = [
+        { full: base, yy: getShortYear(base) },
+        { full: base + 1, yy: getShortYear(base + 1) }
+    ];
+    document.getElementById('peFilterFields').innerHTML = years.map(({ full, yy }) => `
+        <label for="pe${yy}Min">${full} PE 下限</label>
+        <select id="pe${yy}Min"></select>
+        <label for="pe${yy}Max">${full} PE 上限</label>
+        <select id="pe${yy}Max"></select>
+    `).join('');
+    document.getElementById('epsFilterFields').innerHTML = years.map(({ full, yy }) => `
+        <label for="eps${yy}Min">${full} EPS 成長 下限</label>
+        <select id="eps${yy}Min"></select>
+        <label for="eps${yy}Max">${full} EPS 成長 上限</label>
+        <select id="eps${yy}Max"></select>
+    `).join('');
+}
+
+function initYearContext(data) {
+    activeYears.base = detectBaseYearFromData(data) ?? new Date().getFullYear();
+    const yy = getShortYear(activeYears.base);
+    document.querySelectorAll('.eps-year-label').forEach(el => el.textContent = yy);
+    buildYearFilterFields();
+    initAdvFilterOptions();
+}
+
 async function loadData() {
     try {
         const response = await fetch("inventory_eps_check.json?t=" + Date.now());
         stockData = await response.json();
+        initYearContext(stockData);
         applyFilters();
     } catch (e) {
         document.getElementById("updated").textContent = "資料載入失敗，請檢查 JSON 檔案。";
@@ -503,7 +548,7 @@ function getEpsGrowthByYear(row, year) {
 }
 
 function getEpsGrowthValue(row) {
-    return getEpsGrowthByYear(row, 26);
+    return getEpsGrowthByYear(row, getShortYear(getBaseYear()));
 }
 
 // ===== 本益比解析：格式為 "原始 (修正後)"、單一數字（只有原始）或 null =====
@@ -549,23 +594,21 @@ function addBoundOptions(id, values, suffix) {
 
 function initAdvFilterOptions() {
     const pe = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50];
-    ['pe26Min', 'pe26Max', 'pe27Min', 'pe27Max'].forEach(id => addBoundOptions(id, pe, ' 倍'));
     const eps = [-100, -50, -20, -10, 0, 10, 20, 30, 50, 75, 100, 150, 200, 300];
-    ['eps26Min', 'eps26Max', 'eps27Min', 'eps27Max'].forEach(id => addBoundOptions(id, eps, '%'));
+    getActiveShortYears().forEach(yy => {
+        addBoundOptions(`pe${yy}Min`, pe, ' 倍');
+        addBoundOptions(`pe${yy}Max`, pe, ' 倍');
+        addBoundOptions(`eps${yy}Min`, eps, '%');
+        addBoundOptions(`eps${yy}Max`, eps, '%');
+    });
 }
 
 function readAdvFilters() {
-    const read = id => {
-        const v = document.getElementById(id).value;
-        return v === '' ? null : Number(v);
-    };
-    return {
-        peType: document.getElementById('peType').value,
-        pe26Min: read('pe26Min'), pe26Max: read('pe26Max'),
-        pe27Min: read('pe27Min'), pe27Max: read('pe27Max'),
-        eps26Min: read('eps26Min'), eps26Max: read('eps26Max'),
-        eps27Min: read('eps27Min'), eps27Max: read('eps27Max')
-    };
+    const filters = { peType: document.getElementById('peType').value };
+    document.querySelectorAll('#peFilterFields select, #epsFilterFields select').forEach(sel => {
+        filters[sel.id] = sel.value === '' ? null : Number(sel.value);
+    });
+    return filters;
 }
 
 function inRange(value, min, max) {
@@ -577,14 +620,13 @@ function inRange(value, min, max) {
 }
 
 function passesAdvFilters(row, f) {
-    const pe26 = getPEValue(row, 26, f.peType).value;
-    const pe27 = getPEValue(row, 27, f.peType).value;
-    const g26 = getEpsGrowthByYear(row, 26);
-    const g27 = getEpsGrowthByYear(row, 27);
-    return inRange(pe26, f.pe26Min, f.pe26Max) &&
-           inRange(pe27, f.pe27Min, f.pe27Max) &&
-           inRange(Number.isFinite(g26) ? g26 : null, f.eps26Min, f.eps26Max) &&
-           inRange(Number.isFinite(g27) ? g27 : null, f.eps27Min, f.eps27Max);
+    return getActiveShortYears().every(yy => {
+        const pe = getPEValue(row, yy, f.peType).value;
+        const growthRaw = getEpsGrowthByYear(row, yy);
+        const growth = Number.isFinite(growthRaw) ? growthRaw : null;
+        return inRange(pe, f[`pe${yy}Min`] ?? null, f[`pe${yy}Max`] ?? null) &&
+               inRange(growth, f[`eps${yy}Min`] ?? null, f[`eps${yy}Max`] ?? null);
+    });
 }
 
 function updateAdvFilterUI() {
@@ -617,10 +659,10 @@ function updateAdvFilterUI() {
         else if (min !== null) labels.push(`${name} ≥ ${min}${suf}`);
         else if (max !== null) labels.push(`${name} ≤ ${max}${suf}`);
     };
-    add('26 PE', f.pe26Min, f.pe26Max, 'x');
-    add('27 PE', f.pe27Min, f.pe27Max, 'x');
-    add('26 EPS成長', f.eps26Min, f.eps26Max, '%');
-    add('27 EPS成長', f.eps27Min, f.eps27Max, '%');
+    getActiveShortYears().forEach(yy => {
+        add(`${yy} PE`, f[`pe${yy}Min`] ?? null, f[`pe${yy}Max`] ?? null, 'x');
+        add(`${yy} EPS成長`, f[`eps${yy}Min`] ?? null, f[`eps${yy}Max`] ?? null, '%');
+    });
     if (labels.some(x => x.includes('PE'))) {
         labels.push(f.peType === 'adjusted' ? '使用修正 PE（缺值回退原始）' : '使用原始 PE');
     }
@@ -636,18 +678,22 @@ function clearAdvFilters() {
 function applyPreset(name) {
     clearAdvFilters();
     document.getElementById('peType').value = 'adjusted';
-    const set = (id, v) => document.getElementById(id).value = String(v);
-    if (name === 'convergence') { set('pe26Min', 25); set('pe27Max', 20); set('eps27Min', 50); }
-    else if (name === 'growth') { set('pe27Max', 25); set('eps27Min', 20); }
-    else if (name === 'lowpe') { set('pe26Max', 15); set('pe27Max', 15); }
-    else if (name === 'highgrowth') { set('eps27Min', 50); set('eps26Min', 20); }
-    else if (name === 'leftside') { set('pe27Max', 20); set('eps27Min', 30); }
+    const [cur, next] = getActiveShortYears();
+    const set = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(v);
+    };
+    if (name === 'convergence') { set(`pe${cur}Min`, 25); set(`pe${next}Max`, 20); set(`eps${next}Min`, 50); }
+    else if (name === 'growth') { set(`pe${next}Max`, 25); set(`eps${next}Min`, 20); }
+    else if (name === 'lowpe') { set(`pe${cur}Max`, 15); set(`pe${next}Max`, 15); }
+    else if (name === 'highgrowth') { set(`eps${next}Min`, 50); set(`eps${cur}Min`, 20); }
+    else if (name === 'leftside') { set(`pe${next}Max`, 20); set(`eps${next}Min`, 30); }
     // ===== 反向策略：優先淘汰名單 =====
-    else if (name === 'r_divergence') { set('pe26Max', 20); set('pe27Min', 25); set('eps27Max', 10); } // 收斂的相反：PE 愈來愈貴、EPS 沒成長
-    else if (name === 'r_expensive') { set('pe27Min', 25); set('eps27Max', 20); }                   // 合理價的相反：貴又長不大
-    else if (name === 'r_highpe') { set('pe26Min', 30); set('pe27Min', 30); }                       // 低本益比的相反
-    else if (name === 'r_decline') { set('eps26Max', 10); set('eps27Max', 10); }                    // 高成長的相反
-    else if (name === 'r_risk') { set('pe27Min', 30); set('eps27Max', 30); }                        // 左側觀察的相反：高估值、成長不足
+    else if (name === 'r_divergence') { set(`pe${cur}Max`, 20); set(`pe${next}Min`, 25); set(`eps${next}Max`, 10); } // 收斂的相反：PE 愈來愈貴、EPS 沒成長
+    else if (name === 'r_expensive') { set(`pe${next}Min`, 25); set(`eps${next}Max`, 20); }                          // 合理價的相反：貴又長不大
+    else if (name === 'r_highpe') { set(`pe${cur}Min`, 30); set(`pe${next}Min`, 30); }                                // 低本益比的相反
+    else if (name === 'r_decline') { set(`eps${cur}Max`, 10); set(`eps${next}Max`, 10); }                              // 高成長的相反
+    else if (name === 'r_risk') { set(`pe${next}Min`, 30); set(`eps${next}Max`, 30); }                                // 左側觀察的相反：高估值、成長不足
     applyFilters();
 }
 
@@ -668,7 +714,7 @@ function getTargetInvestValue(row) {
 function getProgressInfo(row) {
     const pnl = getPnlValue(row);
 
-    // 正損益：P&L / 26 EPS YoY
+    // 正損益：P&L / 今年 EPS YoY
     if (Number.isFinite(pnl) && pnl > 0) {
         const eps = getEpsGrowthValue(row);
         if (!Number.isFinite(eps) || eps <= 0) {
@@ -728,7 +774,7 @@ function renderProgressCell(td, row) {
             </div>
             <div class="progress-detail">P&L ${info.pnl.toFixed(1)}% / EPS +${info.eps.toFixed(1)}% · ${status}</div>
         `;
-        td.title = `正損益：P&L ${info.pnl.toFixed(1)}% ÷ 26 EPS 成長 ${info.eps.toFixed(1)}% = ${info.pct.toFixed(1)}%`;
+        td.title = `正損益：P&L ${info.pnl.toFixed(1)}% ÷ ${getShortYear(getBaseYear())} EPS 成長 ${info.eps.toFixed(1)}% = ${info.pct.toFixed(1)}%`;
         return;
     }
 
@@ -835,7 +881,7 @@ function renderTable(data) {
 
     const dataColumns = Object.keys(stockData[0]);
 
-    // 將「P&L vs 26 EPS 進度」插在 P&L 欄位後面
+    // 將「P&L vs 今年 EPS 進度」插在 P&L 欄位後面
     const pnlColumnIndex = dataColumns.findIndex(c => c.includes("P&L") || c.includes("profit_rate"));
     const progressColumn = "__pnl_eps_progress";
     const columns = [...dataColumns];
@@ -851,7 +897,7 @@ function renderTable(data) {
         th.textContent = displayName + (sortKey === column ? (sortAsc ? " ▲" : " ▼") : "");
         if (column === progressColumn) {
             th.style.cursor = "default";
-            th.title = "正損益：P&L / 26 EPS；負損益：Curr. Invest / Target Invest";
+            th.title = `正損益：P&L / ${getShortYear(getBaseYear())} EPS；負損益：Curr. Invest / Target Invest`;
         } else th.onclick = () => {
             if (sortKey === column) {
                 sortAsc = !sortAsc;
@@ -900,7 +946,7 @@ function renderTable(data) {
                 td.className = getInvestClass(value);
             } else if (column.toUpperCase().includes("PE") || column.includes("本益比")) {
                 td.className = getPEClass(String(value));
-                const peMatch = column.match(/(26|27)/);
+                const peMatch = column.match(/^(\d{2})\s*(?:PE|本益比)/i);
                 if (peMatch && /PE|本益比/i.test(column)) {
                     const info = getPEValue(row, peMatch[1], document.getElementById('peType').value);
                     if (info.value !== null) {
@@ -933,8 +979,10 @@ document.querySelectorAll(".controls-card select, .controls-card input").forEach
     element.addEventListener("input", applyFilters);
 });
 
-initAdvFilterOptions();
-document.querySelectorAll("#filterPanel select").forEach(el => el.addEventListener("change", applyFilters));
+initYearContext([]);
+document.getElementById("filterPanel").addEventListener("change", e => {
+    if (e.target.matches("select")) applyFilters();
+});
 document.getElementById("clearAdvFilters").addEventListener("click", clearAdvFilters);
 document.querySelectorAll(".preset-btn").forEach(btn =>
     btn.addEventListener("click", () => applyPreset(btn.dataset.preset)));
