@@ -1,11 +1,11 @@
 {
-  "as_of": "2026-12-26T14:07:10+08:00",
+  "as_of": "2026-12-26T17:54:47+08:00",
   "currency": "TWD",
   "privacy": "private_portfolio_exact_values_allowed",
   "source_inventory": "/data/data/com.termux/files/home/github/actions_exercise/output/inventory_eps_check.json",
   "source_fundamentals": [
-    "/data/data/com.termux/files/home/github/actions_exercise/stocks.csv",
-    "/data/data/com.termux/files/home/github/actions_exercise/stocks_old.csv"
+    "/data/data/com.termux/files/home/github/actions_exercise/shared/data/stocks.csv",
+    "/data/data/com.termux/files/home/github/actions_exercise/shared/data/stocks_old.csv"
   ],
   "portfolio_summary": {
     "holding_count": 57,
