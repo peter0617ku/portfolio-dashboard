@@ -1,10 +1,24 @@
-/* 研究報告圖片：按鈕、密碼 Modal、Lightbox 與 Toast（適配 portfolio 明暗主題） */
+/* 研究報告圖片：按鈕、密碼 Modal、全螢幕檢視與 Toast。
+ * 此檔在 stock-dashboard 與 portfolio-dashboard 保持完全一致；
+ * 各專案主題色透過 CSS 變數（--card-bg、--text-color…）與 data-theme 提供。
+ */
 [hidden] { display: none !important; }
 
-body.report-modal-lock { overflow: hidden; }
+html.report-modal-lock,
+body.report-modal-lock {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+body.report-modal-lock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
 
 .report-preview-btn {
-    margin-left: 6px;
+    margin: 0 0 0 6px;
     padding: 2px 8px;
     border: 1px solid #3b82f6;
     border-radius: 999px;
@@ -21,6 +35,7 @@ body.report-modal-lock { overflow: hidden; }
 }
 .report-preview-btn:hover {
     background: #dbeafe;
+    transform: none;
 }
 [data-theme="dark"] .report-preview-btn {
     background: rgba(59, 130, 246, 0.16);
@@ -34,11 +49,12 @@ body.report-modal-lock { overflow: hidden; }
 .holding-title .report-preview-btn { margin-left: 0; }
 
 .report-lock-btn {
+    margin: 0;
     padding: 8px 14px;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-color, #39414d);
     border-radius: 4px;
-    background: var(--card-bg);
-    color: var(--text-color);
+    background: var(--card-bg, #1d222a);
+    color: var(--text-color, #e6edf3);
     font: inherit;
     font-size: 0.86rem;
     font-weight: 650;
@@ -46,7 +62,10 @@ body.report-modal-lock { overflow: hidden; }
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
 }
-.report-lock-btn:hover { background: var(--hover-bg); }
+.report-lock-btn:hover {
+    background: var(--hover-bg, #30363d);
+    transform: none;
+}
 .report-lock-btn.is-unlocked {
     background: rgba(34, 197, 94, 0.14);
     border-color: #22c55e;
@@ -55,68 +74,91 @@ body.report-modal-lock { overflow: hidden; }
 .report-lock-btn.is-unlocked:hover { background: rgba(34, 197, 94, 0.24); }
 [data-theme="dark"] .report-lock-btn.is-unlocked { color: #86efac; }
 
+.report-modal,
+.report-lightbox,
+.report-modal *,
+.report-modal *::before,
+.report-modal *::after,
+.report-lightbox *,
+.report-lightbox *::before,
+.report-lightbox *::after {
+    box-sizing: border-box;
+}
+
 .report-modal {
     position: fixed;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
     z-index: 10000;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
-    padding: 16px;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
     background: rgba(15, 23, 42, 0.62);
     -webkit-backdrop-filter: blur(4px);
     backdrop-filter: blur(4px);
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 [data-theme="dark"] .report-modal { background: rgba(1, 4, 9, 0.78); }
 
 .report-modal-card {
     position: relative;
     width: min(440px, 100%);
-    background: var(--card-bg);
-    color: var(--text-color);
-    border: 1px solid var(--border-color);
+    margin: auto;
+    background: var(--card-bg, #1d222a);
+    color: var(--text-color, #e6edf3);
+    border: 1px solid var(--border-color, #39414d);
     border-radius: 14px;
     padding: 22px 20px 18px;
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
     overflow-wrap: anywhere;
 }
-.report-modal-card *,
-.report-modal-card *::before,
-.report-modal-card *::after { box-sizing: border-box; }
 
 .report-modal-close {
     position: absolute;
     top: 10px;
     right: 10px;
-    width: 34px;
-    height: 34px;
+    width: 38px;
+    height: 38px;
+    margin: 0;
     padding: 0;
     border: 1px solid transparent;
     border-radius: 999px;
     background: transparent;
-    color: var(--sub-text);
+    color: var(--sub-text, #9da7b3);
     font-size: 16px;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
-.report-modal-close:hover { background: var(--hover-bg); color: var(--text-color); }
+.report-modal-close:hover {
+    background: var(--hover-bg, #30363d);
+    color: var(--text-color, #e6edf3);
+    transform: none;
+}
 
 .report-modal-title {
     margin: 0 36px 8px 0;
     font-size: 1.2rem;
     line-height: 1.4;
-    color: var(--text-color);
+    color: var(--text-color, #e6edf3);
 }
 .report-modal-desc {
     margin: 0 0 16px;
-    color: var(--sub-text);
+    color: var(--sub-text, #9da7b3);
     font-size: 0.82rem;
     line-height: 1.65;
 }
 .report-field-label {
     display: block;
     margin: 0 0 6px;
-    color: var(--sub-text);
+    color: var(--sub-text, #9da7b3);
     font-size: 0.8rem;
     font-weight: 700;
 }
@@ -125,10 +167,10 @@ body.report-modal-lock { overflow: hidden; }
     flex: 1 1 auto;
     min-width: 0;
     padding: 11px 12px;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-color, #39414d);
     border-radius: 8px;
-    background: var(--bg-color);
-    color: var(--text-color);
+    background: var(--bg-color, #0d1117);
+    color: var(--text-color, #e6edf3);
     font-size: 16px;
     line-height: 1.4;
 }
@@ -139,23 +181,28 @@ body.report-modal-lock { overflow: hidden; }
 }
 .report-mini-btn {
     flex: 0 0 auto;
+    margin: 0;
     padding: 8px 11px;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-color, #3b526e);
     border-radius: 6px;
-    background: var(--hover-bg);
-    color: var(--text-color);
+    background: var(--hover-bg, #30363d);
+    color: var(--text-color, #e6edf3);
     font: inherit;
     font-size: 0.78rem;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
-.report-mini-btn:hover { filter: brightness(0.97); }
+.report-mini-btn:hover {
+    filter: brightness(0.97);
+    transform: none;
+}
 
 .report-remember-row {
     display: flex;
     align-items: flex-start;
     gap: 8px;
     margin: 12px 0 4px;
-    color: var(--sub-text);
+    color: var(--sub-text, #9da7b3);
     font-size: 0.76rem;
     line-height: 1.55;
     cursor: pointer;
@@ -182,17 +229,22 @@ body.report-modal-lock { overflow: hidden; }
 }
 .report-modal-actions button {
     min-width: 84px;
+    margin: 0;
     padding: 9px 14px;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-color, #39414d);
     border-radius: 6px;
-    background: var(--card-bg);
-    color: var(--text-color);
+    background: var(--card-bg, #1d222a);
+    color: var(--text-color, #e6edf3);
     font: inherit;
     font-size: 0.86rem;
     font-weight: 650;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 }
-.report-modal-actions button:hover { background: var(--hover-bg); }
+.report-modal-actions button:hover {
+    background: var(--hover-bg, #30363d);
+    transform: none;
+}
 .report-modal-actions button.primary-btn {
     background: #2563eb;
     border-color: #2563eb;
@@ -203,19 +255,31 @@ body.report-modal-lock { overflow: hidden; }
 
 .report-lightbox {
     position: fixed;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
     z-index: 9500;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
     background: #05070a;
     color: #e6edf3;
+    touch-action: none;
+    overscroll-behavior: contain;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 }
 .report-lightbox-top {
     flex: 0 0 auto;
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 12px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 10px calc(12px + env(safe-area-inset-left, 0px));
     background: rgba(13, 17, 23, 0.97);
     border-bottom: 1px solid #21262d;
 }
@@ -240,8 +304,9 @@ body.report-modal-lock { overflow: hidden; }
 }
 .report-lightbox-close {
     flex: 0 0 auto;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
+    margin: 0;
     padding: 0;
     border: 1px solid #484f58;
     border-radius: 999px;
@@ -250,15 +315,17 @@ body.report-modal-lock { overflow: hidden; }
     font-size: 18px;
     line-height: 1;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
-.report-lightbox-close:hover { background: #30363d; }
+.report-lightbox-close:hover {
+    background: #30363d;
+    transform: none;
+}
 .report-lightbox-stage {
     position: relative;
     flex: 1 1 auto;
     min-height: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     overflow: hidden;
     background: #05070a;
     touch-action: none;
@@ -267,13 +334,17 @@ body.report-modal-lock { overflow: hidden; }
     cursor: zoom-in;
 }
 .report-lightbox-stage.is-zoomed { cursor: grab; }
+.report-lightbox-stage.is-grabbing { cursor: grabbing; }
 .report-lightbox-image {
+    position: absolute;
+    left: 50%;
+    top: 50%;
     display: block;
-    max-width: 100%;
-    max-height: 100%;
+    max-width: none;
+    max-height: none;
     width: auto;
     height: auto;
-    object-fit: contain;
+    transform: translate(-50%, -50%);
     transform-origin: center center;
     will-change: transform;
     user-select: none;
@@ -284,6 +355,7 @@ body.report-modal-lock { overflow: hidden; }
 .report-lightbox-status {
     position: absolute;
     inset: 0;
+    z-index: 2;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -313,12 +385,13 @@ body.report-modal-lock { overflow: hidden; }
     justify-content: center;
     flex-wrap: wrap;
     gap: 10px;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 10px calc(12px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
     background: rgba(13, 17, 23, 0.97);
     border-top: 1px solid #21262d;
 }
 .report-lightbox-nav {
     min-width: 96px;
+    margin: 0;
     padding: 9px 12px;
     border: 1px solid #484f58;
     border-radius: 6px;
@@ -328,8 +401,13 @@ body.report-modal-lock { overflow: hidden; }
     font-size: 0.82rem;
     font-weight: 700;
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
-.report-lightbox-nav:hover:not(:disabled) { background: #30363d; }
+.report-lightbox-nav:hover:not(:disabled) {
+    background: #30363d;
+    transform: none;
+}
 .report-lightbox-nav:disabled { opacity: 0.35; cursor: default; }
 .report-lightbox-counter {
     min-width: 56px;
@@ -350,7 +428,7 @@ body.report-modal-lock { overflow: hidden; }
 .report-toast {
     position: fixed;
     left: 50%;
-    bottom: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     z-index: 11000;
     max-width: min(92vw, 460px);
     padding: 10px 14px;
@@ -374,12 +452,12 @@ body.report-modal-lock { overflow: hidden; }
 
 @media (max-width: 640px) {
     .report-lock-btn { padding: 8px 12px; font-size: 0.82rem; }
-    .report-modal { align-items: flex-start; padding: 12px; }
-    .report-modal-card { margin: 10vh auto 12px; padding: 20px 16px 16px; }
+    .report-modal { padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)); }
+    .report-modal-card { padding: 20px 16px 16px; }
     .report-modal-title { font-size: 1.08rem; }
     .report-lightbox-title { font-size: 0.84rem; }
     .report-lightbox-sub { font-size: 0.66rem; }
     .report-lightbox-nav { min-width: 82px; padding: 9px 10px; }
     .report-lightbox-hint { display: none; }
-    .report-toast { bottom: 16px; font-size: 0.78rem; }
+    .report-toast { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); font-size: 0.78rem; }
 }

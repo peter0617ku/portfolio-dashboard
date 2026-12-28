@@ -2,13 +2,13 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="manifest" href="./manifest.json">
     <link rel="apple-touch-icon" href="./icon-246.png">
     <title>持股分析 Dashboard</title>
     <meta name="robots" content="noindex,nofollow,noarchive">
     <meta name="referrer" content="no-referrer">
-    <link rel="stylesheet" href="report-viewer.css">
+    <link rel="stylesheet" href="report-viewer.css?v=20261229-1">
     <style>
         :root {
             --bg-color: #f5f6f8;
@@ -806,11 +806,12 @@
         <button type="button" id="reportLightboxPrev" class="report-lightbox-nav">‹ 上一張</button>
         <span id="reportLightboxCounter" class="report-lightbox-counter">1 / 1</span>
         <button type="button" id="reportLightboxNext" class="report-lightbox-nav">下一張 ›</button>
-        <span class="report-lightbox-hint">點擊／雙指縮放，放大後可拖曳移動；同日多券商報告可用上一張／下一張切換</span>
+        <span class="report-lightbox-hint">雙擊／雙指縮放，放大後可拖曳移動；同日多券商報告可用上一張／下一張切換</span>
     </div>
 </div>
 
-<script src="report-viewer.js"></script>
+<script src="report-viewer-config.js?v=20261229-1"></script>
+<script src="report-viewer.js?v=20261229-1"></script>
 <script>
 let stockData = [];
 let sortKey = '';

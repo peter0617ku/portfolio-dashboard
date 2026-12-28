@@ -1,11 +1,29 @@
-/* 研究報告圖片預覽：WebCrypto 解密、密碼 Modal、Lightbox 與縮放。 */
+/* 研究報告圖片預覽：WebCrypto 解密、密碼 Modal、全螢幕檢視、縮放與 History API。
+ * 此檔在 stock-dashboard 與 portfolio-dashboard 保持完全一致；
+ * 各專案差異（manifest 索引方式、按鈕與標題副標）放在各自的 report-viewer-config.js。
+ */
 (function () {
   "use strict";
 
-  const REPORT_MANIFEST_URL = "reports/manifest.enc";
-  const REPORT_AVAILABILITY_URL = "reports/availability.json";
-  const REPORT_STORAGE_KEY = "portfolioDashboardReportPasswordV1";
+  const config = Object.assign({
+    storageKey: "dashboardReportPasswordV1",
+    manifestUrl: "reports/manifest.enc",
+    availabilityUrl: null,
+    readyEvent: "report-reports-ready",
+    missingManifestHint: "請先同步研究報告圖片。",
+    invalidRequestMessage: "缺少報告資訊，無法查詢報告。",
+    emptyReportMessage: null,
+    normalizeRequest: null,
+    indexManifest: null,
+    buildHeader: null
+  }, window.REPORT_VIEWER_CONFIG || {});
+
   const REPORT_ZOOM_MAX = 4;
+  const HISTORY_STATE_KEY = "__reportViewer";
+  const TAP_MOVE_THRESHOLD = 8;
+  const TAP_MAX_DURATION = 320;
+  const DOUBLE_TAP_DELAY = 340;
+  const DOUBLE_TAP_DISTANCE = 40;
 
   const reportState = {
     initialized: false,
@@ -15,7 +33,7 @@
     manifest: null,
     manifestPassword: null,
     manifestKey: null,
-    reportByStock: new Map(),
+    reportIndex: new Map(),
     pendingRequest: null,
     passwordModalOpen: false,
     lightboxOpen: false,
@@ -28,6 +46,11 @@
     pointers: new Map(),
     gesture: null,
     zoom: { scale: 1, tx: 0, ty: 0 },
+    metrics: { stageWidth: 0, stageHeight: 0, fitWidth: 0, fitHeight: 0 },
+    lastTap: { time: 0, x: 0, y: 0 },
+    historyId: null,
+    scrollLocked: false,
+    scrollLockY: 0,
     toastTimer: null
   };
 
@@ -55,7 +78,68 @@
     return `${ymd.slice(0, 4)}/${ymd.slice(4, 6)}/${ymd.slice(6, 8)}`;
   }
 
+  function clampNumber(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function currentImageMeta(report, index = reportState.lightboxIndex) {
+    if (!report || !Array.isArray(report.image_meta)) return null;
+    const meta = report.image_meta[index];
+    return meta && typeof meta === "object" ? meta : null;
+  }
+
+  const adapterHelpers = {
+    normalizeStockId,
+    normalizeReportBroker,
+    normalizeReportDate,
+    formatReportDate,
+    currentImageMeta
+  };
+
+  function normalizeRequest(request) {
+    if (typeof config.normalizeRequest === "function") {
+      return config.normalizeRequest(request, adapterHelpers);
+    }
+    const stockId = normalizeStockId(request && request.stockId);
+    if (!stockId) return null;
+    return {
+      key: stockId,
+      stockId,
+      company: String(request && request.company ? request.company : "").trim()
+    };
+  }
+
+  function indexManifest(manifest) {
+    if (typeof config.indexManifest === "function") {
+      return config.indexManifest(manifest, adapterHelpers);
+    }
+    const map = new Map();
+    const reports = manifest && manifest.reports && typeof manifest.reports === "object"
+      ? manifest.reports
+      : {};
+    Object.keys(reports).forEach((key) => {
+      const report = reports[key];
+      if (report && typeof report === "object" && Array.isArray(report.images) && report.images.length) {
+        map.set(key, report);
+      }
+    });
+    return map;
+  }
+
+  function buildHeader(report, index) {
+    if (typeof config.buildHeader === "function") {
+      return config.buildHeader(report, index, adapterHelpers);
+    }
+    return {
+      title: report.company
+        ? `${report.company}（${report.stock_id}）`
+        : (report.title || report.stock_id || "研究報告"),
+      sub: ""
+    };
+  }
+
   function hasReport(stockId) {
+    if (!config.availabilityUrl) return true;
     if (!reportState.availabilityLoaded) return false;
     return reportState.availableStockIds.has(normalizeStockId(stockId));
   }
@@ -100,7 +184,7 @@
 
   function readSavedReportPassword() {
     try {
-      return window.localStorage.getItem(REPORT_STORAGE_KEY) || null;
+      return window.localStorage.getItem(config.storageKey) || null;
     } catch (err) {
       return null;
     }
@@ -108,7 +192,7 @@
 
   function saveReportPassword(password) {
     try {
-      window.localStorage.setItem(REPORT_STORAGE_KEY, password);
+      window.localStorage.setItem(config.storageKey, password);
     } catch (err) {
       console.info("無法寫入 localStorage，密碼僅保留於本次工作階段。", err);
     }
@@ -116,7 +200,7 @@
 
   function clearSavedReportPassword() {
     try {
-      window.localStorage.removeItem(REPORT_STORAGE_KEY);
+      window.localStorage.removeItem(config.storageKey);
     } catch (err) {
       // ignore
     }
@@ -140,22 +224,6 @@
     );
   }
 
-  function indexManifestReports(manifest) {
-    const map = new Map();
-    const reports = manifest && manifest.reports && typeof manifest.reports === "object"
-      ? manifest.reports
-      : {};
-    Object.keys(reports).forEach((key) => {
-      const report = reports[key];
-      if (!report || typeof report !== "object" || !Array.isArray(report.images) || !report.images.length) {
-        return;
-      }
-      const stockId = normalizeStockId(report.stock_id || key);
-      if (stockId) map.set(stockId, report);
-    });
-    return map;
-  }
-
   async function loadReportManifest(password) {
     if (
       reportState.manifest
@@ -167,12 +235,12 @@
 
     let response;
     try {
-      response = await fetch(`${REPORT_MANIFEST_URL}?t=${Date.now()}`, { cache: "no-store" });
+      response = await fetch(`${config.manifestUrl}?t=${Date.now()}`, { cache: "no-store" });
     } catch (err) {
-      throw makeReportError("找不到報告索引（reports/manifest.enc），請先同步研究報告圖片。", "manifest_fetch");
+      throw makeReportError(`找不到報告索引（${config.manifestUrl}），${config.missingManifestHint}`, "manifest_fetch");
     }
     if (!response.ok) {
-      throw makeReportError(`找不到報告索引（reports/manifest.enc，HTTP ${response.status}），請先同步研究報告圖片。`, "manifest_fetch");
+      throw makeReportError(`找不到報告索引（${config.manifestUrl}，HTTP ${response.status}），${config.missingManifestHint}`, "manifest_fetch");
     }
 
     const buffer = await response.arrayBuffer();
@@ -213,7 +281,7 @@
     reportState.manifest = manifest;
     reportState.manifestPassword = password;
     reportState.manifestKey = key;
-    reportState.reportByStock = indexManifestReports(manifest);
+    reportState.reportIndex = indexManifest(manifest);
     return manifest;
   }
 
@@ -270,13 +338,75 @@
     reportState.blobUrls.clear();
   }
 
+  // ── Body scroll lock / visual viewport alignment ───────────────────
+
   function updateReportBodyLock() {
-    if (!document.body) return;
-    document.body.classList.toggle(
-      "report-modal-lock",
-      reportState.passwordModalOpen || reportState.lightboxOpen
-    );
+    if (!document.body || !document.documentElement) return;
+    const shouldLock = reportState.passwordModalOpen || reportState.lightboxOpen;
+    if (shouldLock === reportState.scrollLocked) return;
+    const html = document.documentElement;
+    const body = document.body;
+    if (shouldLock) {
+      reportState.scrollLockY = window.scrollY || window.pageYOffset || 0;
+      body.style.top = `-${reportState.scrollLockY}px`;
+      html.classList.add("report-modal-lock");
+      body.classList.add("report-modal-lock");
+      reportState.scrollLocked = true;
+    } else {
+      html.classList.remove("report-modal-lock");
+      body.classList.remove("report-modal-lock");
+      body.style.top = "";
+      reportState.scrollLocked = false;
+      window.scrollTo(0, reportState.scrollLockY);
+    }
   }
+
+  function applyVisualViewportBox(el) {
+    if (!el) return;
+    const vv = window.visualViewport;
+    if (!vv) {
+      el.style.left = "";
+      el.style.top = "";
+      el.style.right = "";
+      el.style.bottom = "";
+      el.style.width = "";
+      el.style.height = "";
+      return;
+    }
+    const left = Math.max(0, Math.round(vv.offsetLeft));
+    const top = Math.max(0, Math.round(vv.offsetTop));
+    el.style.left = `${left}px`;
+    el.style.top = `${top}px`;
+    el.style.right = "auto";
+    el.style.bottom = "auto";
+    el.style.width = `${Math.round(vv.width)}px`;
+    el.style.height = `${Math.round(vv.height)}px`;
+  }
+
+  function syncViewportLayers() {
+    const lightbox = document.getElementById("reportLightbox");
+    const modal = document.getElementById("reportPasswordModal");
+    if (reportState.lightboxOpen && lightbox) {
+      applyVisualViewportBox(lightbox);
+      layoutReportLightbox(false);
+    }
+    if (reportState.passwordModalOpen && modal) {
+      applyVisualViewportBox(modal);
+    }
+  }
+
+  function setupReportViewportSync() {
+    window.addEventListener("resize", syncViewportLayers);
+    window.addEventListener("orientationchange", () => {
+      requestAnimationFrame(syncViewportLayers);
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewportLayers);
+      window.visualViewport.addEventListener("scroll", syncViewportLayers);
+    }
+  }
+
+  // ── Password modal ─────────────────────────────────────────────────
 
   function setReportPasswordError(message) {
     const errorEl = document.getElementById("reportPasswordError");
@@ -319,12 +449,15 @@
       submit.textContent = "解鎖";
     }
     setReportPasswordError(message);
-    modal.hidden = false;
     reportState.passwordModalOpen = true;
+    modal.hidden = false;
+    applyVisualViewportBox(modal);
     updateReportBodyLock();
     requestAnimationFrame(() => {
+      applyVisualViewportBox(modal);
       if (input) input.focus();
     });
+    window.setTimeout(syncViewportLayers, 260);
   }
 
   function closeReportPasswordModal() {
@@ -394,7 +527,7 @@
     reportState.manifest = null;
     reportState.manifestPassword = null;
     reportState.manifestKey = null;
-    reportState.reportByStock = new Map();
+    reportState.reportIndex = new Map();
     clearSavedReportPassword();
     closeReportLightbox();
     const modal = document.getElementById("reportPasswordModal");
@@ -415,20 +548,18 @@
     }
   }
 
+  // ── Report lookup / lightbox open ──────────────────────────────────
+
   function openReportPreview(request) {
     if (!reportCryptoAvailable()) {
       showReportToast("此瀏覽器環境不支援 WebCrypto（需 HTTPS 或 localhost），無法解密報告。", "error", 4500);
       return;
     }
-    const stockId = normalizeStockId(request && request.stockId);
-    if (!stockId) {
-      showReportToast("缺少股票代號，無法查詢報告。", "error", 3000);
+    const pending = normalizeRequest(request);
+    if (!pending) {
+      showReportToast(config.invalidRequestMessage, "error", 3000);
       return;
     }
-    const pending = {
-      stockId,
-      company: String(request && request.company ? request.company : "").trim()
-    };
     if (!reportState.password) {
       openReportPasswordModal(pending);
       return;
@@ -452,7 +583,7 @@
         reportState.manifest = null;
         reportState.manifestPassword = null;
         reportState.manifestKey = null;
-        reportState.reportByStock = new Map();
+        reportState.reportIndex = new Map();
         updateReportLockButton();
         openReportPasswordModal(
           request,
@@ -464,49 +595,23 @@
       return;
     }
 
-    const stockId = normalizeStockId(request && request.stockId);
-    const report = reportState.reportByStock.get(stockId);
+    const report = reportState.reportIndex.get(request.key);
     if (!report || !Array.isArray(report.images) || report.images.length === 0) {
-      const company = request && request.company ? request.company : (report && report.company) || "";
-      const label = company ? `${company}（${stockId}）` : stockId;
-      showReportToast(`📭 ${label} 尚無同步截圖（可能已賣出、尚未同步或截圖缺漏）`, "warn", 4200);
+      const message = typeof config.emptyReportMessage === "function"
+        ? config.emptyReportMessage(report, request)
+        : "📭 尚無同步截圖（可能尚未同步或截圖缺漏）";
+      showReportToast(message, "warn", 4200);
       return;
     }
-    openReportLightbox(stockId, report);
-  }
-
-  function currentImageMeta(report, index = reportState.lightboxIndex) {
-    if (!report || !Array.isArray(report.image_meta)) return null;
-    const meta = report.image_meta[index];
-    return meta && typeof meta === "object" ? meta : null;
+    openReportLightbox(request.key, report);
   }
 
   function updateReportLightboxHeader(report, index = reportState.lightboxIndex) {
     const titleEl = document.getElementById("reportLightboxTitle");
     const subEl = document.getElementById("reportLightboxSub");
-    if (titleEl) {
-      titleEl.textContent = report.company
-        ? `${report.company}（${report.stock_id}）`
-        : (report.title || report.stock_id || "研究報告");
-    }
-    if (subEl) {
-      const parts = [];
-      const meta = currentImageMeta(report, index);
-      const metaBroker = meta && (meta.broker_label || meta.broker || normalizeReportBroker(meta.broker));
-      if (metaBroker) {
-        parts.push(metaBroker);
-      } else if (Array.isArray(report.broker_labels) && report.broker_labels.length) {
-        parts.push(report.broker_labels.join("、"));
-      } else if (report.broker_label || report.broker) {
-        parts.push(report.broker_label || report.broker);
-      }
-      const dateDisplay = report.report_date_display || formatReportDate(report.report_date);
-      if (dateDisplay) parts.push(dateDisplay);
-      if (Array.isArray(report.images) && report.images.length > 1) {
-        parts.push(`第 ${index + 1} / ${report.images.length} 張`);
-      }
-      subEl.textContent = parts.join("｜");
-    }
+    const header = buildHeader(report, index);
+    if (titleEl) titleEl.textContent = header.title || "";
+    if (subEl) subEl.textContent = header.sub || "";
   }
 
   function updateReportLightboxNav() {
@@ -524,19 +629,37 @@
     });
   }
 
+  function pushLightboxHistoryState() {
+    if (reportState.historyId) return;
+    const id = `rv_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    try {
+      const nextState = Object.assign({}, history.state || {}, { [HISTORY_STATE_KEY]: id });
+      history.pushState(nextState, "", location.href);
+      reportState.historyId = id;
+    } catch (err) {
+      reportState.historyId = null;
+    }
+  }
+
   function openReportLightbox(key, report) {
     reportState.lightboxKey = key;
     reportState.lightboxReport = report;
     reportState.lightboxImages = Array.isArray(report.images) ? report.images.slice() : [];
     reportState.lightboxIndex = 0;
+    reportState.lastTap.time = 0;
     updateReportLightboxHeader(report, 0);
     updateReportLightboxNav();
-    const box = document.getElementById("reportLightbox");
-    if (box) box.hidden = false;
     reportState.lightboxOpen = true;
+    const box = document.getElementById("reportLightbox");
+    if (box) {
+      box.hidden = false;
+      applyVisualViewportBox(box);
+    }
+    pushLightboxHistoryState();
     updateReportBodyLock();
     resetReportZoom();
     loadReportLightboxImage(0);
+    requestAnimationFrame(syncViewportLayers);
   }
 
   function showReportLightboxError(message, token = reportState.lightboxToken) {
@@ -569,9 +692,12 @@
     updateReportLightboxHeader(reportState.lightboxReport, normalized);
     resetReportZoom();
     if (img) {
+      img.onload = null;
       img.hidden = true;
       img.removeAttribute("src");
       img.alt = "";
+      img.style.width = "";
+      img.style.height = "";
     }
     if (status) status.hidden = false;
     if (spinner) spinner.hidden = false;
@@ -594,14 +720,23 @@
       });
       if (token !== reportState.lightboxToken) return;
       if (img) {
+        img.onload = () => {
+          if (token !== reportState.lightboxToken) return;
+          layoutReportLightbox(true);
+        };
         img.src = url;
-        img.alt = `${reportState.lightboxReport?.title || "研究報告"} 第 ${normalized + 1} 張`;
+        const header = buildHeader(reportState.lightboxReport, normalized);
+        img.alt = `${header.title || "研究報告"} 第 ${normalized + 1} 張`;
         img.hidden = false;
       }
       if (status) status.hidden = true;
       if (spinner) spinner.hidden = true;
       if (retry) retry.hidden = true;
       resetReportZoom();
+      layoutReportLightbox(true);
+      if (img && img.complete && img.naturalWidth) {
+        layoutReportLightbox(true);
+      }
     } catch (err) {
       if (token !== reportState.lightboxToken) return;
       const message = err && err.code === "missing_file"
@@ -625,9 +760,15 @@
     loadReportLightboxImage(reportState.lightboxIndex + 1);
   }
 
-  function closeReportLightbox() {
+  function closeReportLightbox(options = {}) {
+    const fromHistory = Boolean(options && options.fromHistory);
     const box = document.getElementById("reportLightbox");
     if (!box) return;
+    const shouldGoBack = !fromHistory
+      && reportState.historyId
+      && history.state
+      && history.state[HISTORY_STATE_KEY] === reportState.historyId;
+    reportState.historyId = null;
     reportState.lightboxToken += 1;
     box.hidden = true;
     reportState.lightboxOpen = false;
@@ -642,6 +783,8 @@
       img.hidden = true;
       img.removeAttribute("src");
       img.alt = "";
+      img.style.width = "";
+      img.style.height = "";
     }
     const status = document.getElementById("reportLightboxStatus");
     if (status) status.hidden = true;
@@ -650,30 +793,41 @@
     revokeReportBlobUrls();
     resetReportZoom();
     updateReportBodyLock();
+    if (shouldGoBack) {
+      try {
+        history.back();
+      } catch (err) {
+        // ignore
+      }
+    }
   }
 
-  function clampNumber(value, min, max) {
-    return Math.min(max, Math.max(min, value));
-  }
+  // ── Zoom / pan ─────────────────────────────────────────────────────
 
   function applyReportZoom() {
     const img = document.getElementById("reportLightboxImage");
     const stage = document.getElementById("reportLightboxStage");
     if (!img) return;
     const { scale, tx, ty } = reportState.zoom;
-    img.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
-    if (stage) stage.classList.toggle("is-zoomed", scale > 1.001);
+    img.style.transform = `translate(-50%, -50%) translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    if (stage) {
+      stage.classList.toggle("is-zoomed", scale > 1.001);
+      stage.classList.toggle("is-grabbing", scale > 1.001);
+    }
   }
 
   function clampReportPan() {
-    const img = document.getElementById("reportLightboxImage");
-    const stage = document.getElementById("reportLightboxStage");
     const zoom = reportState.zoom;
-    if (!img || !stage || img.hidden) return;
-    const scaledW = img.clientWidth * zoom.scale;
-    const scaledH = img.clientHeight * zoom.scale;
-    const maxTx = Math.max(0, (scaledW - stage.clientWidth) / 2);
-    const maxTy = Math.max(0, (scaledH - stage.clientHeight) / 2);
+    const { stageWidth, stageHeight, fitWidth, fitHeight } = reportState.metrics;
+    if (!stageWidth || !stageHeight || !fitWidth || !fitHeight) {
+      zoom.tx = 0;
+      zoom.ty = 0;
+      return;
+    }
+    const scaledW = fitWidth * zoom.scale;
+    const scaledH = fitHeight * zoom.scale;
+    const maxTx = Math.max(0, (scaledW - stageWidth) / 2);
+    const maxTy = Math.max(0, (scaledH - stageHeight) / 2);
     zoom.tx = clampNumber(zoom.tx, -maxTx, maxTx);
     zoom.ty = clampNumber(zoom.ty, -maxTy, maxTy);
   }
@@ -682,6 +836,42 @@
     reportState.zoom = { scale: 1, tx: 0, ty: 0 };
     reportState.pointers.clear();
     reportState.gesture = null;
+    applyReportZoom();
+  }
+
+  function computeImageFit() {
+    const img = document.getElementById("reportLightboxImage");
+    const stage = document.getElementById("reportLightboxStage");
+    if (!img || !stage || img.hidden) return false;
+    const nw = img.naturalWidth;
+    const nh = img.naturalHeight;
+    const sw = stage.clientWidth;
+    const sh = stage.clientHeight;
+    if (!nw || !nh || !sw || !sh) return false;
+    const scale = Math.min(sw / nw, sh / nh);
+    const fitW = Math.max(1, nw * scale);
+    const fitH = Math.max(1, nh * scale);
+    reportState.metrics.stageWidth = sw;
+    reportState.metrics.stageHeight = sh;
+    reportState.metrics.fitWidth = fitW;
+    reportState.metrics.fitHeight = fitH;
+    img.style.width = `${fitW}px`;
+    img.style.height = `${fitH}px`;
+    return true;
+  }
+
+  function layoutReportLightbox(resetZoom) {
+    if (!reportState.lightboxOpen) return;
+    if (resetZoom) {
+      reportState.zoom = { scale: 1, tx: 0, ty: 0 };
+      reportState.pointers.clear();
+      reportState.gesture = null;
+    }
+    if (!computeImageFit()) {
+      if (resetZoom) applyReportZoom();
+      return;
+    }
+    clampReportPan();
     applyReportZoom();
   }
 
@@ -713,11 +903,29 @@
 
   function handleReportLightboxTap(clientX, clientY) {
     if (reportState.zoom.scale > 1.05) resetReportZoom();
-    else zoomReportAtPoint(2.2, clientX, clientY);
+    else zoomReportAtPoint(2.5, clientX, clientY);
+  }
+
+  function registerReportTap(clientX, clientY) {
+    const now = performance.now();
+    const last = reportState.lastTap;
+    if (
+      last.time
+      && now - last.time <= DOUBLE_TAP_DELAY
+      && Math.hypot(clientX - last.x, clientY - last.y) <= DOUBLE_TAP_DISTANCE
+    ) {
+      last.time = 0;
+      handleReportLightboxTap(clientX, clientY);
+      return;
+    }
+    last.time = now;
+    last.x = clientX;
+    last.y = clientY;
   }
 
   function setupReportLightboxGestures() {
     const stage = document.getElementById("reportLightboxStage");
+    const lightbox = document.getElementById("reportLightbox");
     if (!stage) return;
 
     const startPinch = () => {
@@ -725,22 +933,22 @@
       if (pts.length < 2) return;
       const [a, b] = pts;
       const rect = stage.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
       const midX = (a.x + b.x) / 2;
       const midY = (a.y + b.y) / 2;
       reportState.gesture = {
         type: "pinch",
         startDist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
-        startMidRelX: midX - centerX,
-        startMidRelY: midY - centerY,
+        stageLeft: rect.left,
+        stageTop: rect.top,
+        startMidX: midX - rect.left,
+        startMidY: midY - rect.top,
         startScale: reportState.zoom.scale,
         startTx: reportState.zoom.tx,
         startTy: reportState.zoom.ty
       };
     };
 
-    stage.addEventListener("pointerdown", (event) => {
+    const onPointerDown = (event) => {
       if (!reportState.lightboxOpen) return;
       const img = document.getElementById("reportLightboxImage");
       if (!img || img.hidden) return;
@@ -766,9 +974,9 @@
       } else if (reportState.pointers.size === 2) {
         startPinch();
       }
-    });
+    };
 
-    stage.addEventListener("pointermove", (event) => {
+    const onPointerMove = (event) => {
       if (!reportState.lightboxOpen) return;
       const pointer = reportState.pointers.get(event.pointerId);
       if (!pointer) return;
@@ -787,15 +995,12 @@
           1,
           REPORT_ZOOM_MAX
         );
-        const rect = stage.getBoundingClientRect();
-        const centerX = rect.left + rect.width / 2;
-        const centerY = rect.top + rect.height / 2;
-        const midX = (a.x + b.x) / 2 - centerX;
-        const midY = (a.y + b.y) / 2 - centerY;
+        const midX = (a.x + b.x) / 2 - gesture.stageLeft;
+        const midY = (a.y + b.y) / 2 - gesture.stageTop;
         const ratio = nextScale / gesture.startScale;
         reportState.zoom.scale = nextScale;
-        reportState.zoom.tx = midX - ratio * (gesture.startMidRelX - gesture.startTx);
-        reportState.zoom.ty = midY - ratio * (gesture.startMidRelY - gesture.startTy);
+        reportState.zoom.tx = midX - ratio * (gesture.startMidX - gesture.startTx);
+        reportState.zoom.ty = midY - ratio * (gesture.startMidY - gesture.startTy);
         clampReportPan();
         applyReportZoom();
         return;
@@ -804,7 +1009,7 @@
       if (gesture.type === "single" && gesture.id === event.pointerId) {
         const dx = event.clientX - gesture.startX;
         const dy = event.clientY - gesture.startY;
-        if (Math.hypot(dx, dy) > 6) gesture.moved = true;
+        if (Math.hypot(dx, dy) > TAP_MOVE_THRESHOLD) gesture.moved = true;
         if (gesture.moved && reportState.zoom.scale > 1.001) {
           reportState.zoom.tx = gesture.startTx + dx;
           reportState.zoom.ty = gesture.startTy + dy;
@@ -812,7 +1017,7 @@
           applyReportZoom();
         }
       }
-    });
+    };
 
     const finishPointer = (event, cancelled) => {
       const pointer = reportState.pointers.get(event.pointerId);
@@ -826,6 +1031,10 @@
         }
       } catch (err) {
         // ignore
+      }
+      if (reportState.pointers.size >= 2) {
+        startPinch();
+        return;
       }
       if (reportState.pointers.size === 1) {
         const [remainingId, remaining] = [...reportState.pointers.entries()][0];
@@ -852,13 +1061,16 @@
           && !gesture.moved
         ) {
           const duration = performance.now() - gesture.startTime;
-          if (duration < 450) handleReportLightboxTap(pointer.x, pointer.y);
+          if (duration < TAP_MAX_DURATION) registerReportTap(pointer.x, pointer.y);
         }
       }
     };
 
+    stage.addEventListener("pointerdown", onPointerDown);
+    stage.addEventListener("pointermove", onPointerMove);
     stage.addEventListener("pointerup", (event) => finishPointer(event, false));
     stage.addEventListener("pointercancel", (event) => finishPointer(event, true));
+    stage.addEventListener("lostpointercapture", (event) => finishPointer(event, true));
     stage.addEventListener("wheel", (event) => {
       if (!reportState.lightboxOpen) return;
       const img = document.getElementById("reportLightboxImage");
@@ -868,12 +1080,22 @@
       zoomReportAtPoint(reportState.zoom.scale * factor, event.clientX, event.clientY);
     }, { passive: false });
     stage.addEventListener("contextmenu", (event) => event.preventDefault());
-    window.addEventListener("resize", () => {
+    stage.addEventListener("dragstart", (event) => event.preventDefault());
+    stage.addEventListener("touchmove", (event) => {
       if (!reportState.lightboxOpen) return;
-      clampReportPan();
-      applyReportZoom();
+      event.preventDefault();
+    }, { passive: false });
+    ["gesturestart", "gesturechange", "gestureend"].forEach((type) => {
+      (lightbox || stage).addEventListener(type, (event) => event.preventDefault(), { passive: false });
+    });
+    window.addEventListener("blur", () => {
+      if (!reportState.lightboxOpen) return;
+      reportState.pointers.clear();
+      reportState.gesture = null;
     });
   }
+
+  // ── Toast / availability ───────────────────────────────────────────
 
   function showReportToast(message, kind = "info", duration = 2600) {
     const el = document.getElementById("reportToast");
@@ -896,20 +1118,20 @@
   }
 
   async function loadReportAvailability() {
+    const ids = [];
     try {
-      const response = await fetch(`${REPORT_AVAILABILITY_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const response = await fetch(`${config.availabilityUrl}?t=${Date.now()}`, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
-      const ids = Array.isArray(data && data.stock_ids) ? data.stock_ids : [];
-      reportState.availableStockIds = new Set(
-        ids.map(normalizeStockId).filter(Boolean)
-      );
+      if (Array.isArray(data && data.stock_ids)) ids.push(...data.stock_ids);
     } catch (err) {
       console.info("尚未同步報告可用清單，將不顯示報告按鈕。", err);
-      reportState.availableStockIds = new Set();
     }
+    reportState.availableStockIds = new Set(
+      ids.map(normalizeStockId).filter(Boolean)
+    );
     reportState.availabilityLoaded = true;
-    document.dispatchEvent(new CustomEvent("portfolio-reports-ready"));
+    document.dispatchEvent(new CustomEvent(config.readyEvent));
   }
 
   function initReportPreview() {
@@ -951,7 +1173,7 @@
     }
 
     const lightboxClose = document.getElementById("reportLightboxClose");
-    if (lightboxClose) lightboxClose.addEventListener("click", closeReportLightbox);
+    if (lightboxClose) lightboxClose.addEventListener("click", () => closeReportLightbox());
     const prevBtn = document.getElementById("reportLightboxPrev");
     if (prevBtn) prevBtn.addEventListener("click", showPrevReportImage);
     const nextBtn = document.getElementById("reportLightboxNext");
@@ -962,6 +1184,7 @@
     }
 
     setupReportLightboxGestures();
+    setupReportViewportSync();
 
     document.addEventListener("click", (event) => {
       const target = event.target instanceof Element
@@ -971,6 +1194,8 @@
       event.preventDefault();
       openReportPreview({
         stockId: target.dataset.reportStock || target.dataset.stockId || "",
+        broker: target.dataset.broker || "",
+        reportDate: target.dataset.reportDate || "",
         company: target.dataset.company || ""
       });
     });
@@ -995,7 +1220,18 @@
       }
     });
 
-    loadReportAvailability();
+    window.addEventListener("popstate", (event) => {
+      if (!reportState.lightboxOpen) return;
+      const stateId = event.state && event.state[HISTORY_STATE_KEY];
+      if (reportState.historyId && stateId === reportState.historyId) return;
+      closeReportLightbox({ fromHistory: true });
+    });
+
+    if (config.availabilityUrl) {
+      loadReportAvailability();
+    } else {
+      reportState.availabilityLoaded = true;
+    }
   }
 
   window.PortfolioReportViewer = {
