@@ -53,12 +53,7 @@
         h1 { margin: 0; font-size: 1.8rem; }
         .meta-info { color: var(--sub-text); font-size: 0.9rem; margin-top: 5px; }
 
-        .controls-card {
-            background: var(--card-bg);
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            margin-bottom: 20px;
+        .controls-body {
             display: flex;
             flex-wrap: wrap;
             gap: 15px;
@@ -214,15 +209,6 @@
         }
 
         /* ===== 進階篩選面板 (PE 修正後優先 / EPS 成長率) ===== */
-        .filter-panel {
-            background: var(--card-bg);
-            border: 2px solid transparent;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            padding: 15px;
-            margin-bottom: 20px;
-            transition: border-color 0.2s;
-        }
         .filter-panel.has-configured-filters { border-color: #22c55e; }
         .filter-heading {
             display: flex; justify-content: space-between; align-items: flex-start;
@@ -283,11 +269,69 @@
             border-radius: 4px; padding: 0 4px; margin-left: 4px;
         }
 
-        /* ===== 投資組合 AI 分析卡片 ===== */
-        .insights-section {
+        /* ===== 可展開／收合區塊（共用） ===== */
+        .accordion-stack {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 10px;
+            min-width: 0;
+        }
+        .accordion-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 16px;
+            overflow: hidden;
+            min-width: 0;
+        }
+        .accordion-stack .accordion-panel {
+            margin-bottom: 0;
+        }
+        .accordion-summary {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 50px;
+            padding: 14px 16px;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            font-weight: 700;
+            font-size: 1rem;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+            transition: background 0.15s ease;
+        }
+        .accordion-summary::-webkit-details-marker { display: none; }
+        .accordion-summary::marker { content: ""; }
+        .accordion-summary:hover { background: var(--hover-bg); }
+        .accordion-summary:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
+        .accordion-title { min-width: 0; }
+        .accordion-arrow {
+            flex: 0 0 auto;
+            display: inline-block;
+            color: var(--sub-text);
+            font-size: 0.8rem;
+            transition: transform 0.2s ease;
+        }
+        .accordion-panel[open] > .accordion-summary {
+            border-bottom: 1px solid var(--border-color);
+        }
+        .accordion-panel[open] > .accordion-summary .accordion-arrow {
+            transform: rotate(90deg);
+        }
+        .accordion-body {
+            box-sizing: border-box;
+            padding: 16px;
+            min-width: 0;
+        }
+        .accordion-body.is-animating { overflow: hidden; }
+
+        /* ===== 投資組合 AI 分析卡片 ===== */
+        .insights-section {
             margin-bottom: 20px;
             min-width: 0;
         }
@@ -295,42 +339,7 @@
         .insights-section *::before,
         .insights-section *::after { box-sizing: border-box; }
 
-        .insight-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            overflow: hidden;
-            min-width: 0;
-        }
-        .insight-card > summary {
-            cursor: pointer;
-            padding: 14px 38px 14px 16px;
-            font-weight: 700;
-            font-size: 1rem;
-            line-height: 1.45;
-            list-style: none;
-            position: relative;
-            user-select: none;
-            overflow-wrap: anywhere;
-        }
-        .insight-card > summary::-webkit-details-marker { display: none; }
-        .insight-card > summary::after {
-            content: "▸";
-            position: absolute;
-            right: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--sub-text);
-            font-size: 0.9rem;
-        }
-        .insight-card[open] > summary { border-bottom: 1px solid var(--border-color); }
-        .insight-card[open] > summary::after { content: "▾"; }
-        .insight-card > summary:hover { background: var(--hover-bg); }
-        .insight-card > summary:focus-visible { outline: 2px solid #3b82f6; outline-offset: -2px; }
-
         .insight-body {
-            padding: 16px;
             display: flex;
             flex-direction: column;
             gap: 14px;
@@ -435,15 +444,14 @@
         .pill-near { background: rgba(250, 204, 21, 0.22); color: #a16207; border-color: rgba(250, 204, 21, 0.5); }
         .pill-add { background: rgba(34, 197, 94, 0.16); color: #15803d; border-color: rgba(34, 197, 94, 0.4); }
         .pill-reduce { background: rgba(239, 68, 68, 0.14); color: #b91c1c; border-color: rgba(239, 68, 68, 0.4); }
-        .pill-observe, .pill-stage { background: rgba(59, 130, 246, 0.14); color: #1d4ed8; border-color: rgba(59, 130, 246, 0.35); }
+        .pill-observe { background: rgba(59, 130, 246, 0.14); color: #1d4ed8; border-color: rgba(59, 130, 246, 0.35); }
         .pill-action { background: rgba(139, 92, 246, 0.14); color: #6d28d9; border-color: rgba(139, 92, 246, 0.35); }
         .pill-etf { background: var(--hover-bg); color: var(--sub-text); border-color: var(--border-color); }
         [data-theme="dark"] .pill-reached { color: #fdba74; }
         [data-theme="dark"] .pill-near { color: #fde047; }
         [data-theme="dark"] .pill-add { color: #86efac; }
         [data-theme="dark"] .pill-reduce { color: #fca5a5; }
-        [data-theme="dark"] .pill-observe,
-        [data-theme="dark"] .pill-stage { color: #93c5fd; }
+        [data-theme="dark"] .pill-observe { color: #93c5fd; }
         [data-theme="dark"] .pill-action { color: #c4b5fd; }
 
         .ai-summary {
@@ -482,8 +490,8 @@
         .ai-line { margin: 4px 0 0; overflow-wrap: anywhere; }
         .ai-line strong { color: var(--sub-text); font-weight: 700; }
 
-        .holding-list, .plan-list { display: flex; flex-direction: column; gap: 10px; }
-        .holding-card, .plan-item {
+        .holding-list { display: flex; flex-direction: column; gap: 10px; }
+        .holding-card {
             border: 1px solid var(--border-color);
             border-radius: 8px;
             padding: 12px;
@@ -550,32 +558,18 @@
         .subsection-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
         .subsection-head h3 { margin: 0; font-size: 0.95rem; }
 
-        .plan-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-        .plan-zone { font-weight: 700; font-size: 0.88rem; overflow-wrap: anywhere; }
-        .plan-amount { margin-left: auto; font-weight: 700; font-size: 0.9rem; color: #15803d; overflow-wrap: anywhere; }
-        [data-theme="dark"] .plan-amount { color: #86efac; }
-        .plan-line {
-            display: flex; gap: 8px; margin-top: 6px;
-            font-size: 0.84rem; line-height: 1.55; overflow-wrap: anywhere;
-        }
-        .plan-line-label {
-            flex: 0 0 auto; color: var(--sub-text);
-            font-weight: 700; font-size: 0.76rem; padding-top: 2px;
-        }
-        .plan-line-text { min-width: 0; overflow-wrap: anywhere; }
         .empty-note { color: var(--sub-text); font-size: 0.84rem; padding: 8px 0; }
 
         @media (max-width: 640px) {
             body { padding: 12px; }
             h1 { font-size: 1.4rem; }
-            .controls-card { padding: 12px; gap: 10px; }
-            .filter-panel { padding: 12px; }
-            .insight-card > summary { padding: 12px; font-size: 0.92rem; }
-            .insight-body { padding: 12px; gap: 12px; }
+            .accordion-summary { min-height: 48px; padding: 12px; font-size: 0.92rem; gap: 8px; }
+            .accordion-body { padding: 12px; }
+            .controls-body { gap: 10px; }
+            .insight-body { gap: 12px; }
             .stat-grid { grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); }
             .metric-grid { grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); }
-            .holding-card, .plan-item { padding: 10px; }
-            .plan-amount { margin-left: 0; width: 100%; }
+            .holding-card { padding: 10px; }
             .header-actions { margin-left: 0; }
             .btn-theme { margin-left: 0; }
         }
@@ -594,7 +588,12 @@
     </div>
 </div>
 
-<div class="controls-card">
+<details class="accordion-panel controls-panel" id="controlsPanel">
+    <summary class="accordion-summary">
+        <span id="controlsPanelTitle" class="accordion-title">🔍 搜尋與基本篩選（讀取中...）</span>
+        <span class="accordion-arrow" aria-hidden="true">▶</span>
+    </summary>
+    <div class="accordion-body controls-body">
     <div class="control-group">
         <label>🔍 搜尋</label>
         <input type="text" id="search" placeholder="股票代號 / 名稱...">
@@ -653,12 +652,17 @@
             <option value="ma240">低於 MA240</option>
         </select>
     </div>
-</div>
+    </div>
+</details>
 
-<section class="filter-panel" id="filterPanel">
+<details class="accordion-panel filter-panel" id="filterPanel">
+    <summary class="accordion-summary">
+        <span id="filterPanelTitle" class="accordion-title">🔍 進階篩選：本益比 / EPS 成長率（已設定 0 項）</span>
+        <span class="accordion-arrow" aria-hidden="true">▶</span>
+    </summary>
+    <div class="accordion-body filter-body">
     <div class="filter-heading">
         <div>
-            <h2>進階篩選：本益比 / EPS 成長率</h2>
             <p>上下限留白代表不限制；已設定的欄位會以綠色標示。資料缺值時，設定該條件的股票會被排除（不會當成 0）。</p>
         </div>
         <div class="filter-actions">
@@ -708,26 +712,36 @@
         <span id="filterSummary">尚未設定</span>
         <span class="result-count" id="resultCount"></span>
     </div>
-</section>
+    </div>
+</details>
 
-<section class="insights-section" id="portfolioInsights" aria-label="AI 投資組合分析">
-    <details class="insight-card" id="card0050" open>
-        <summary id="summary0050">🎯 0050 配置進度：讀取中...</summary>
-        <div class="insight-body" id="body0050">
+<section class="insights-section accordion-stack" id="portfolioInsights" aria-label="AI 投資組合分析">
+    <details class="accordion-panel insight-card" id="card0050">
+        <summary class="accordion-summary">
+            <span id="summary0050" class="accordion-title">🎯 0050 配置進度：讀取中...</span>
+            <span class="accordion-arrow" aria-hidden="true">▶</span>
+        </summary>
+        <div class="accordion-body insight-body" id="body0050">
             <p class="muted">正在讀取 portfolio_metrics.json 與 AI 分析...</p>
         </div>
     </details>
 
-    <details class="insight-card" id="cardProfit">
-        <summary id="summaryProfit">💰 獲利了結提醒（已達標 0 檔／接近 0 檔）</summary>
-        <div class="insight-body" id="bodyProfit">
+    <details class="accordion-panel insight-card" id="cardProfit">
+        <summary class="accordion-summary">
+            <span id="summaryProfit" class="accordion-title">💰 獲利了結提醒（已達標 0 檔／接近 0 檔）</span>
+            <span class="accordion-arrow" aria-hidden="true">▶</span>
+        </summary>
+        <div class="accordion-body insight-body" id="bodyProfit">
             <p class="muted">正在讀取 portfolio_metrics.json 與 AI 分析...</p>
         </div>
     </details>
 
-    <details class="insight-card" id="cardAddStop">
-        <summary id="summaryAddStop">⚖️ 加碼／停損觀察（優先加碼 0 檔／留意停損 0 檔）</summary>
-        <div class="insight-body" id="bodyAddStop">
+    <details class="accordion-panel insight-card" id="cardAddStop">
+        <summary class="accordion-summary">
+            <span id="summaryAddStop" class="accordion-title">⚖️ 加碼／停損觀察（優先加碼 0 檔／留意停損 0 檔）</span>
+            <span class="accordion-arrow" aria-hidden="true">▶</span>
+        </summary>
+        <div class="accordion-body insight-body" id="bodyAddStop">
             <p class="muted">正在讀取 portfolio_metrics.json 與 AI 分析...</p>
         </div>
     </details>
@@ -1169,54 +1183,9 @@ function renderModule1(metrics, ai) {
     maWrap.appendChild(createEl("p", "muted", "乖離率 =（現價 ÷ 均線 − 1）× 100%；負值代表現價低於均線。"));
     if (m1.valuation_note) maWrap.appendChild(createEl("p", "muted", m1.valuation_note));
     body.appendChild(maWrap);
-
-    const aiWrap = createEl("div", "subsection");
-    const aiHead = createEl("div", "subsection-head");
-    aiHead.appendChild(createEl("h3", "section-title", "AI 逢跌分批買入操作建議"));
-    aiWrap.appendChild(aiHead);
-
-    const aiModule = getAiModule("module1_0050");
-    if (!aiModule) {
-        aiWrap.appendChild(createAiMissing(`${AI_MISSING_MESSAGE}（目前僅顯示 Python 精算數字）`));
-        body.appendChild(aiWrap);
-        return;
-    }
-
-    if (aiModule.summary) aiWrap.appendChild(createEl("div", "ai-summary", aiModule.summary));
-    const plans = Array.isArray(aiModule.daily_plan) ? aiModule.daily_plan : [];
-    if (!plans.length) {
-        aiWrap.appendChild(createEl("p", "muted", "AI 分析未提供分批買入階段。"));
-    } else {
-        const total = plans.reduce((sum, plan) => sum + (toFiniteNumber(plan && plan.amount) || 0), 0);
-        aiWrap.appendChild(createEl("p", "muted", `AI 規劃共 ${plans.length} 個階段，合計 ${fmtAmount(total)}`));
-        const list = createEl("div", "plan-list");
-        plans.forEach((plan, index) => {
-            const item = createEl("div", "plan-item");
-            const head = createEl("div", "plan-head");
-            const stage = toFiniteNumber(plan && plan.stage);
-            head.appendChild(createEl("span", "pill pill-stage", `第 ${stage !== null ? stage : index + 1} 階段`));
-            head.appendChild(createEl("span", "plan-zone", plan && plan.price_zone ? plan.price_zone : "—"));
-            head.appendChild(createEl("span", "plan-amount", fmtAmount(plan && plan.amount)));
-            item.appendChild(head);
-
-            const triggerLine = createEl("div", "plan-line");
-            triggerLine.appendChild(createEl("span", "plan-line-label", "觸發"));
-            triggerLine.appendChild(createEl("span", "plan-line-text", plan && plan.trigger ? plan.trigger : "—"));
-            item.appendChild(triggerLine);
-
-            const rationaleLine = createEl("div", "plan-line");
-            rationaleLine.appendChild(createEl("span", "plan-line-label", "理由"));
-            rationaleLine.appendChild(createEl("span", "plan-line-text", plan && plan.rationale ? plan.rationale : "—"));
-            item.appendChild(rationaleLine);
-            list.appendChild(item);
-        });
-        aiWrap.appendChild(list);
-    }
-    body.appendChild(aiWrap);
 }
 
 function renderModule2(metrics, ai) {
-    const card = document.getElementById("cardProfit");
     const summaryEl = document.getElementById("summaryProfit");
     const body = document.getElementById("bodyProfit");
     body.replaceChildren();
@@ -1224,7 +1193,6 @@ function renderModule2(metrics, ai) {
     if (!metrics || !metrics.module2_profit_taking) {
         summaryEl.textContent = "💰 獲利了結提醒（已達標 0 檔／接近 0 檔）";
         body.appendChild(createEl("p", "muted", "尚未載入 portfolio_metrics.json，無法顯示獲利了結提醒。"));
-        card.open = false;
         return;
     }
 
@@ -1233,7 +1201,6 @@ function renderModule2(metrics, ai) {
     const reached = Array.isArray(grouped.reached) ? grouped.reached : [];
     const near = Array.isArray(grouped.near) ? grouped.near : [];
     summaryEl.textContent = `💰 獲利了結提醒（已達標 ${reached.length} 檔／接近 ${near.length} 檔）`;
-    card.open = reached.length > 0 || near.length > 0;
 
     if (m2.criterion) body.appendChild(createEl("p", "muted", m2.criterion));
 
@@ -1734,6 +1701,10 @@ function updateAdvFilterUI() {
         tag.classList.toggle('has-configured', configured > 0);
     });
     document.getElementById('filterPanel').classList.toggle('has-configured-filters', total > 0);
+    const filterPanelTitle = document.getElementById('filterPanelTitle');
+    if (filterPanelTitle) {
+        filterPanelTitle.textContent = `🔍 進階篩選：本益比 / EPS 成長率（已設定 ${total} 項）`;
+    }
 
     const f = readAdvFilters();
     const labels = [];
@@ -1944,6 +1915,10 @@ function applyFilters() {
 
     renderTable(filtered);
     document.getElementById("resultCount").textContent = `顯示 ${filtered.length} / ${stockData.length} 檔`;
+    const controlsPanelTitle = document.getElementById("controlsPanelTitle");
+    if (controlsPanelTitle) {
+        controlsPanelTitle.textContent = `🔍 搜尋與基本篩選（顯示 ${filtered.length} / ${stockData.length} 檔）`;
+    }
 
     document.getElementById("updated").textContent =
         `顯示筆數：${filtered.length} / ${stockData.length} 檔 ｜ 最後更新：${new Date().toLocaleString("zh-TW")}`;
@@ -2062,11 +2037,120 @@ function toggleTheme() {
     document.documentElement.setAttribute("data-theme", targetTheme);
 }
 
-document.querySelectorAll(".controls-card select, .controls-card input").forEach(element => {
+document.querySelectorAll(".controls-panel select, .controls-panel input").forEach(element => {
     element.addEventListener("input", applyFilters);
 });
 
+function initAccordionAnimations() {
+    const reduceMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduceMotion || typeof Element === "undefined" || typeof Element.prototype.animate !== "function") {
+        return;
+    }
+
+    document.querySelectorAll("details.accordion-panel").forEach(details => {
+        const summary = details.querySelector(":scope > summary.accordion-summary");
+        const body = details.querySelector(":scope > .accordion-body");
+        if (!summary || !body) return;
+
+        const DURATION = 220;
+        let animation = null;
+        let phase = "idle";
+
+        const finishAnimation = () => {
+            if (animation) {
+                animation.onfinish = null;
+                animation.oncancel = null;
+                animation.cancel();
+                animation = null;
+            }
+            body.classList.remove("is-animating");
+            phase = "idle";
+        };
+
+        summary.addEventListener("click", event => {
+            if (event.defaultPrevented ||
+                (event.button !== undefined && event.button !== 0) ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                return;
+            }
+            event.preventDefault();
+
+            const startHeight = body.getBoundingClientRect().height;
+            const startStyle = getComputedStyle(body);
+            const startPadTop = startHeight > 0 ? (parseFloat(startStyle.paddingTop) || 0) : 0;
+            const startPadBottom = startHeight > 0 ? (parseFloat(startStyle.paddingBottom) || 0) : 0;
+            const desiredOpen = phase === "closing"
+                ? true
+                : phase === "opening"
+                    ? false
+                    : !details.open;
+
+            if (animation) {
+                animation.onfinish = null;
+                animation.oncancel = null;
+                animation.cancel();
+                animation = null;
+            }
+
+            body.classList.add("is-animating");
+            if (desiredOpen) {
+                details.open = true;
+                phase = "opening";
+                const targetStyle = getComputedStyle(body);
+                const targetPadTop = parseFloat(targetStyle.paddingTop) || 0;
+                const targetPadBottom = parseFloat(targetStyle.paddingBottom) || 0;
+                const endHeight = body.scrollHeight;
+                animation = body.animate(
+                    [
+                        {
+                            height: `${startHeight}px`,
+                            paddingTop: `${startPadTop}px`,
+                            paddingBottom: `${startPadBottom}px`,
+                            opacity: startHeight > 0 ? 1 : 0
+                        },
+                        {
+                            height: `${endHeight}px`,
+                            paddingTop: `${targetPadTop}px`,
+                            paddingBottom: `${targetPadBottom}px`,
+                            opacity: 1
+                        }
+                    ],
+                    { duration: DURATION, easing: "ease-out" }
+                );
+                animation.onfinish = finishAnimation;
+                animation.oncancel = finishAnimation;
+            } else {
+                phase = "closing";
+                animation = body.animate(
+                    [
+                        {
+                            height: `${startHeight}px`,
+                            paddingTop: `${startPadTop}px`,
+                            paddingBottom: `${startPadBottom}px`,
+                            opacity: 1
+                        },
+                        {
+                            height: "0px",
+                            paddingTop: "0px",
+                            paddingBottom: "0px",
+                            opacity: 0
+                        }
+                    ],
+                    { duration: DURATION, easing: "ease-in" }
+                );
+                animation.onfinish = () => {
+                    details.open = false;
+                    finishAnimation();
+                };
+                animation.oncancel = finishAnimation;
+            }
+        });
+    });
+}
+
 initYearContext([]);
+initAccordionAnimations();
 document.getElementById("filterPanel").addEventListener("change", e => {
     if (e.target.matches("select")) applyFilters();
 });

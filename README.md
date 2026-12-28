@@ -2,6 +2,12 @@
 
 個人持股分析儀表板（GitHub Pages 靜態網站）。資料由 `actions_exercise` 每週本機流程產生並同步：`inventory_eps_check.json`、`portfolio_metrics.json`、`portfolio_ai_analysis.json`。
 
+## 介面與 AI 分析
+
+- 主表格上方區塊（基本搜尋與篩選、進階篩選、0050 配置進度、獲利了結提醒、加碼／停損觀察）皆為可展開／收合面板，預設收合；點擊面板標題即可平滑展開或收合，桌機與行動版一致。
+- 「🎯 0050 配置進度」只顯示 `portfolio_metrics.json` 的配置、均線與回檔統計，不再顯示 AI 逢跌分批買入操作建議。
+- AI 分析只包含獲利了結（模組二）與加碼／停損（模組三）；舊版 `portfolio_ai_analysis.json` 若仍殘留 `module1_0050` 會自動忽略、不顯示。
+
 ## 研究報告圖片預覽
 
 - 庫存股票若有對應的最新研究報告截圖，主表格的「Name」欄旁，以及模組 2、3 持股卡片（含 ETF 卡片）標題旁會顯示「📄 報告」按鈕；找不到圖片的股票不顯示按鈕。
