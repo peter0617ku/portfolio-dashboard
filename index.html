@@ -888,6 +888,18 @@ let portfolioAi = null;
 const AI_MISSING_MESSAGE = "尚未產生 AI 分析";
 // 僅供股名旁 badge 顯示的 JSON metadata，不渲染成表格欄位，也不參與搜尋
 const HIDDEN_TABLE_COLUMNS = new Set(["Day Change", "Day Change %", "Quote Date"]);
+// 僅從前端表格隱藏，不影響搜尋、篩選、排序或原始資料
+const HIDDEN_DISPLAY_COLUMNS = new Set([
+    ...HIDDEN_TABLE_COLUMNS,
+    "MA20",
+    "MA60",
+    "MA120",
+    "MA240",
+    "20D High",
+    "60D High",
+    "52W High",
+    "52W Low"
+]);
 
 // ===== 動態年份：優先依 JSON 欄位（例如 26/27），否則依目前年份 =====
 const activeYears = { base: null };
@@ -2064,7 +2076,7 @@ function renderTable(data) {
         return;
     }
 
-    const dataColumns = Object.keys(stockData[0]).filter(column => !HIDDEN_TABLE_COLUMNS.has(column));
+    const dataColumns = Object.keys(stockData[0]).filter(column => !HIDDEN_DISPLAY_COLUMNS.has(column));
 
     // 將「P&L vs 今年 EPS 進度」插在 P&L 欄位後面
     const pnlColumnIndex = dataColumns.findIndex(c => c.includes("P&L") || c.includes("profit_rate"));
