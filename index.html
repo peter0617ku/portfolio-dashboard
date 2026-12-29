@@ -383,7 +383,7 @@
             grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
             gap: 8px;
         }
-        .metric-cell { background: var(--card-bg); padding: 8px 10px; }
+        .metric-cell { background: var(--card-bg); padding: 8px 10px; min-width: 0; }
         .metric-value { font-size: 0.88rem; font-weight: 650; line-height: 1.45; overflow-wrap: anywhere; }
 
         .value-pos { color: #15803d; }
@@ -508,10 +508,6 @@
         }
         .holding-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
         .stock-link {
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 4px 6px;
             background: none;
             border: none;
             padding: 0;
@@ -527,66 +523,65 @@
         .stock-link:hover { color: #1d4ed8; }
         [data-theme="dark"] .stock-link { color: #93c5fd; }
         [data-theme="dark"] .stock-link:hover { color: #bfdbfe; }
-        .stock-link-text { overflow-wrap: anywhere; }
 
-        /* 股名旁日漲跌 badge：台股紅漲、綠跌、平盤灰；與 P&L 紅跌綠漲語意分開 */
-        .name-cell { white-space: normal; }
-        .name-cell-content {
-            display: inline-flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: center;
-            gap: 4px 6px;
-            max-width: 190px;
-            white-space: normal;
-        }
-        .name-cell-content .report-preview-btn { margin-left: 0; flex: 0 0 auto; }
-        .stock-name-text { min-width: 0; overflow-wrap: anywhere; }
-        .day-change-badge {
+        /* 獨立漲跌欄位與手機卡片：台股紅漲、綠跌、平盤灰；與 P&L 紅跌綠漲語意分開 */
+        .day-change {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            flex: 0 0 auto;
-            padding: 1px 6px;
+            padding: 2px 8px;
             border: 1px solid transparent;
             border-radius: 999px;
-            font-size: 0.7rem;
+            font-size: 0.78rem;
             font-weight: 700;
             line-height: 1.35;
-            letter-spacing: 0.01em;
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
-            text-decoration: none;
             vertical-align: middle;
         }
-        .day-change-badge.is-up {
+        .day-change-up {
             color: #b91c1c;
             background: rgba(239, 68, 68, 0.12);
             border-color: rgba(239, 68, 68, 0.35);
         }
-        .day-change-badge.is-down {
+        .day-change-down {
             color: #15803d;
             background: rgba(34, 197, 94, 0.12);
             border-color: rgba(34, 197, 94, 0.35);
         }
-        .day-change-badge.is-flat {
+        .day-change-flat {
             color: var(--sub-text);
             background: rgba(107, 114, 128, 0.10);
             border-color: var(--border-color);
         }
-        [data-theme="dark"] .day-change-badge.is-up {
+        .day-change-null {
+            color: var(--sub-text);
+            background: transparent;
+            border-color: transparent;
+            padding-left: 0;
+            padding-right: 0;
+        }
+        [data-theme="dark"] .day-change-up {
             color: #fca5a5;
             background: rgba(239, 68, 68, 0.18);
             border-color: rgba(239, 68, 68, 0.45);
         }
-        [data-theme="dark"] .day-change-badge.is-down {
+        [data-theme="dark"] .day-change-down {
             color: #86efac;
             background: rgba(34, 197, 94, 0.16);
             border-color: rgba(34, 197, 94, 0.40);
         }
-        [data-theme="dark"] .day-change-badge.is-flat {
+        [data-theme="dark"] .day-change-flat {
             color: #cbd5e1;
             background: rgba(148, 163, 184, 0.15);
+        }
+        .metric-value .day-change {
+            font-size: 0.78rem;
+            padding: 2px 6px;
+            max-width: 100%;
+            flex-wrap: wrap;
+            white-space: normal;
+            text-align: center;
         }
 
         .mini-progress { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -637,8 +632,8 @@
             .holding-card { padding: 10px; }
             .header-actions { margin-left: 0; }
             .btn-theme { margin-left: 0; }
-            .name-cell-content { max-width: 145px; gap: 3px 5px; }
-            .day-change-badge { font-size: 0.68rem; padding: 1px 5px; }
+            .day-change { font-size: 0.72rem; padding: 1px 6px; }
+            .metric-value .day-change { font-size: 0.7rem; }
         }
     </style>
 </head>
@@ -886,8 +881,9 @@ let sortAsc = true;
 let portfolioMetrics = null;
 let portfolioAi = null;
 const AI_MISSING_MESSAGE = "尚未產生 AI 分析";
-// 僅供股名旁 badge 顯示的 JSON metadata，不渲染成表格欄位，也不參與搜尋
+// 僅供獨立「漲跌」欄位與手機卡片顯示的 JSON metadata，不渲染成原始欄位，也不參與搜尋
 const HIDDEN_TABLE_COLUMNS = new Set(["Day Change", "Day Change %", "Quote Date"]);
+const DAY_CHANGE_COLUMN_KEY = "__dayChange";
 // 僅從前端表格隱藏，不影響搜尋、篩選、排序或原始資料
 const HIDDEN_DISPLAY_COLUMNS = new Set([
     ...HIDDEN_TABLE_COLUMNS,
@@ -1116,9 +1112,11 @@ function createAiMissing(message = AI_MISSING_MESSAGE) {
 }
 
 function formatSignedFixed(value, digits = 2) {
-    const absText = Math.abs(value).toFixed(digits);
-    if (value > 0) return `+${absText}`;
-    if (value < 0) return `-${absText}`;
+    const threshold = 0.5 * Math.pow(10, -digits);
+    const normalized = Math.abs(value) < threshold ? 0 : value;
+    const absText = Math.abs(normalized).toFixed(digits);
+    if (normalized > 0) return `+${absText}`;
+    if (normalized < 0) return `-${absText}`;
     return absText;
 }
 
@@ -1134,29 +1132,39 @@ function getDayChangeInfo(row) {
     if (displayChange > 0 || (displayChange === 0 && displayPct > 0)) direction = "up";
     else if (displayChange < 0 || (displayChange === 0 && displayPct < 0)) direction = "down";
 
-    const arrow = direction === "up" ? "▲" : direction === "down" ? "▼" : "–";
-    const changeText = formatSignedFixed(displayChange, 2);
-    const pctText = formatSignedFixed(displayPct, 2);
-    const quoteDate = row["Quote Date"] ? String(row["Quote Date"]).trim() : "";
-    const dateLabel = quoteDate || "未提供";
-    const directionText = direction === "up" ? "上漲" : direction === "down" ? "下跌" : "平盤";
-    const tooltip = `富邦報價（報價交易日：${dateLabel}）：${changeText}（${pctText}%）`;
-    const ariaLabel = `報價交易日 ${dateLabel}，${directionText} ${Math.abs(displayChange).toFixed(2)}，${direction === "down" ? "跌幅" : "漲跌幅"} ${Math.abs(displayPct).toFixed(2)}%`;
     return {
         direction,
-        text: `${arrow} ${changeText} (${pctText}%)`,
-        tooltip,
-        ariaLabel
+        change: displayChange,
+        changePct: displayPct,
+        text: `${formatSignedFixed(displayChange, 2)} (${formatSignedFixed(displayPct, 2)}%)`
     };
 }
 
-function createDayChangeBadge(row) {
+function getQuoteDateLabel(row) {
+    const quoteDate = row && row["Quote Date"] !== null && row["Quote Date"] !== undefined
+        ? String(row["Quote Date"]).trim()
+        : "";
+    return quoteDate || "未提供";
+}
+
+function buildDayChangeTitle(row) {
     const info = getDayChangeInfo(row);
-    if (!info) return null;
-    const badge = createEl("span", `day-change-badge is-${info.direction}`, info.text);
-    badge.title = info.tooltip;
-    badge.setAttribute("aria-label", info.ariaLabel);
-    return badge;
+    const dateLabel = getQuoteDateLabel(row);
+    if (!info) return `報價交易日：${dateLabel}｜當日漲跌：無資料`;
+    return `報價交易日：${dateLabel}｜當日漲跌：${info.text}`;
+}
+
+function createDayChangePill(row) {
+    const info = getDayChangeInfo(row);
+    if (!info) {
+        const empty = createEl("span", "day-change day-change-null", "-");
+        empty.setAttribute("aria-label", "當日漲跌無資料");
+        return empty;
+    }
+    const directionLabel = info.direction === "up" ? "上漲" : info.direction === "down" ? "下跌" : "平盤";
+    const pill = createEl("span", `day-change day-change-${info.direction}`, info.text);
+    pill.setAttribute("aria-label", `當日${directionLabel} ${info.text}`);
+    return pill;
 }
 
 function findStockRow(stock) {
@@ -1165,13 +1173,23 @@ function findStockRow(stock) {
     return stockData.find(row => row && String(row.Stock ?? "").trim() === code) || null;
 }
 
+function appendDayChangeMetric(grid, stock) {
+    if (!grid) return;
+    const row = findStockRow(stock);
+    const cell = createEl("div", "metric-cell");
+    cell.title = buildDayChangeTitle(row);
+    cell.appendChild(createEl("div", "metric-label", "當日漲跌"));
+    const value = createEl("div", "metric-value");
+    value.appendChild(createDayChangePill(row));
+    cell.appendChild(value);
+    grid.appendChild(cell);
+}
+
 function createStockButton(stock, name) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "stock-link";
-    btn.appendChild(createEl("span", "stock-link-text", name ? `${stock} ${name}` : String(stock)));
-    const badge = createDayChangeBadge(findStockRow(stock));
-    if (badge) btn.appendChild(badge);
+    btn.textContent = name ? `${stock} ${name}` : String(stock);
     btn.title = "點擊帶入下方主表格搜尋並定位";
     btn.addEventListener("click", () => searchStock(stock));
     return btn;
@@ -1374,6 +1392,7 @@ function renderModule2(metrics, ai) {
 
             const grid = createEl("div", "metric-grid");
             grid.appendChild(createMetricCell("未實現報酬率", fmtPct(item.pnl_pct, 2, true), { valueClass: pnlTextClass(item.pnl_pct) }));
+            appendDayChangeMetric(grid, item.stock);
             grid.appendChild(createMetricCell("2026 預估 EPS 成長", fmtPct(item.growth_26, 1, true)));
             grid.appendChild(createMetricCell("2027 預估 EPS 成長", fmtPct(item.growth_27, 1, true)));
 
@@ -1548,6 +1567,7 @@ function renderModule3(metrics, ai) {
 
             const grid = createEl("div", "metric-grid");
             grid.appendChild(createMetricCell("未實現報酬率", fmtPct(item.pnl_pct, 2, true), { valueClass: pnlTextClass(item.pnl_pct) }));
+            appendDayChangeMetric(grid, item.stock);
             grid.appendChild(createMetricCell(
                 "EPS 成長（26/27/28）",
                 `${fmtPct(item.growth_26, 1, true)} / ${fmtPct(item.growth_27, 1, true)} / ${fmtPct(item.growth_28, 1, true)}`
@@ -1642,6 +1662,7 @@ function renderModule3(metrics, ai) {
 
             const grid = createEl("div", "metric-grid");
             grid.appendChild(createMetricCell("未實現報酬率", fmtPct(item.pnl_pct, 2, true), { valueClass: pnlTextClass(item.pnl_pct) }));
+            appendDayChangeMetric(grid, item.stock);
             grid.appendChild(createMetricCell("目前股價 / 平均成本", `${fmtPrice(item.price_est)} / ${fmtPrice(item.avg_cost)}`));
             grid.appendChild(createMetricCell(
                 "MA 均線狀態",
@@ -2034,6 +2055,14 @@ function applyFilters() {
 
     if (sortKey) {
         filtered.sort((a, b) => {
+            if (sortKey === DAY_CHANGE_COLUMN_KEY) {
+                const pctA = toFiniteNumber(a["Day Change %"]);
+                const pctB = toFiniteNumber(b["Day Change %"]);
+                if (pctA === null && pctB === null) return 0;
+                if (pctA === null) return 1;
+                if (pctB === null) return -1;
+                return sortAsc ? pctA - pctB : pctB - pctA;
+            }
             let valA, valB;
             if (sortKey === '__pnl_eps_progress') {
                 valA = getProgressInfo(a).valid ? getProgressInfo(a).pct : -Infinity;
@@ -2077,11 +2106,20 @@ function renderTable(data) {
     }
 
     const dataColumns = Object.keys(stockData[0]).filter(column => !HIDDEN_DISPLAY_COLUMNS.has(column));
-
-    // 將「P&L vs 今年 EPS 進度」插在 P&L 欄位後面
-    const pnlColumnIndex = dataColumns.findIndex(c => c.includes("P&L") || c.includes("profit_rate"));
     const progressColumn = "__pnl_eps_progress";
     const columns = [...dataColumns];
+
+    // 在「股名（Name）」正後方插入獨立「漲跌」欄位
+    if (!columns.includes(DAY_CHANGE_COLUMN_KEY)) {
+        const nameColumnIndex = columns.indexOf("Name");
+        const insertAt = nameColumnIndex >= 0
+            ? nameColumnIndex + 1
+            : Math.max(columns.indexOf("Stock") + 1, 0);
+        columns.splice(insertAt, 0, DAY_CHANGE_COLUMN_KEY);
+    }
+
+    // 將「P&L vs 今年 EPS 進度」插在 P&L 欄位後面
+    const pnlColumnIndex = columns.findIndex(c => c.includes("P&L") || c.includes("profit_rate"));
     if (!columns.includes(progressColumn)) {
         const insertAt = pnlColumnIndex >= 0 ? pnlColumnIndex + 1 : 0;
         columns.splice(insertAt, 0, progressColumn);
@@ -2090,20 +2128,27 @@ function renderTable(data) {
     const headerRow = document.createElement("tr");
     columns.forEach(column => {
         const th = document.createElement("th");
-        const displayName = column === progressColumn ? "進度" : column;
+        const displayName = column === progressColumn
+            ? "進度"
+            : column === DAY_CHANGE_COLUMN_KEY ? "漲跌" : column;
         th.textContent = displayName + (sortKey === column ? (sortAsc ? " ▲" : " ▼") : "");
         if (column === progressColumn) {
             th.style.cursor = "default";
             th.title = `正損益：P&L / ${getShortYear(getBaseYear())} EPS；負損益：Curr. Invest / Target Invest`;
-        } else th.onclick = () => {
-            if (sortKey === column) {
-                sortAsc = !sortAsc;
-            } else {
-                sortKey = column;
-                sortAsc = true;
+        } else {
+            if (column === DAY_CHANGE_COLUMN_KEY) {
+                th.title = "依當日漲跌幅（Day Change %）數值排序；無資料排在最後";
             }
-            applyFilters();
-        };
+            th.onclick = () => {
+                if (sortKey === column) {
+                    sortAsc = !sortAsc;
+                } else {
+                    sortKey = column;
+                    sortAsc = true;
+                }
+                applyFilters();
+            };
+        }
         headerRow.appendChild(th);
     });
     thead.appendChild(headerRow);
@@ -2115,6 +2160,13 @@ function renderTable(data) {
 
             if (column === progressColumn) {
                 renderProgressCell(td, row);
+                tr.appendChild(td);
+                return;
+            }
+
+            if (column === DAY_CHANGE_COLUMN_KEY) {
+                td.title = buildDayChangeTitle(row);
+                td.appendChild(createDayChangePill(row));
                 tr.appendChild(td);
                 return;
             }
@@ -2161,13 +2213,7 @@ function renderTable(data) {
             }
 
             if (column === "Name") {
-                const content = createEl("div", "name-cell-content");
-                content.appendChild(createEl("span", "stock-name-text", td.textContent));
-                const badge = createDayChangeBadge(row);
-                if (badge) content.appendChild(badge);
-                appendReportButton(content, row.Stock, row.Name);
-                td.replaceChildren(content);
-                td.classList.add("name-cell");
+                appendReportButton(td, row.Stock, row.Name);
             }
 
             tr.appendChild(td);
