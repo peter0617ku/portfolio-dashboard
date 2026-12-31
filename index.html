@@ -523,6 +523,40 @@
         .stock-link:hover { color: #1d4ed8; }
         [data-theme="dark"] .stock-link { color: #93c5fd; }
         [data-theme="dark"] .stock-link:hover { color: #bfdbfe; }
+        .yahoo-stock-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 2px 8px;
+            border: 1px solid #9333ea;
+            border-radius: 999px;
+            background: #f3e8ff;
+            color: #7e22ce;
+            font: inherit;
+            font-size: 0.72rem;
+            font-weight: 700;
+            line-height: 1.55;
+            vertical-align: middle;
+            white-space: nowrap;
+            text-decoration: none;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .yahoo-stock-link:hover { background: #e9d5ff; color: #6b21a8; }
+        .yahoo-stock-link:focus-visible { outline: 2px solid #9333ea; outline-offset: 2px; }
+        [data-theme="dark"] .yahoo-stock-link {
+            border-color: #c084fc;
+            background: rgba(168, 85, 247, 0.18);
+            color: #e9d5ff;
+        }
+        [data-theme="dark"] .yahoo-stock-link:hover {
+            background: rgba(168, 85, 247, 0.32);
+            color: #f3e8ff;
+        }
+        [data-theme="dark"] .yahoo-stock-link:focus-visible { outline-color: #d8b4fe; }
+        .table-container .yahoo-stock-link { margin-left: 5px; }
+        .holding-title .yahoo-stock-link { margin-left: 0; }
 
         /* 獨立漲跌欄位與手機卡片：台股紅漲、綠跌、平盤灰；與 P&L 紅跌綠漲語意分開 */
         .day-change {
@@ -634,6 +668,7 @@
             .btn-theme { margin-left: 0; }
             .day-change { font-size: 0.72rem; padding: 1px 6px; }
             .metric-value .day-change { font-size: 0.7rem; }
+            .yahoo-stock-link { font-size: 0.7rem; padding: 2px 7px; }
         }
     </style>
 </head>
@@ -876,13 +911,14 @@
 <script src="report-viewer.js?v=20261229-1"></script>
 <script>
 let stockData = [];
+let yahooSymbolByStockId = new Map();
 let sortKey = '';
 let sortAsc = true;
 let portfolioMetrics = null;
 let portfolioAi = null;
 const AI_MISSING_MESSAGE = "尚未產生 AI 分析";
 // 僅供獨立「漲跌」欄位與手機卡片顯示的 JSON metadata，不渲染成原始欄位，也不參與搜尋
-const HIDDEN_TABLE_COLUMNS = new Set(["Day Change", "Day Change %", "Quote Date"]);
+const HIDDEN_TABLE_COLUMNS = new Set(["Day Change", "Day Change %", "Quote Date", "yahoo_symbol"]);
 const DAY_CHANGE_COLUMN_KEY = "__dayChange";
 // 僅從前端表格隱藏，不影響搜尋、篩選、排序或原始資料
 const HIDDEN_DISPLAY_COLUMNS = new Set([
@@ -970,6 +1006,11 @@ async function loadData() {
 
     if (inventoryResult.status === "fulfilled" && Array.isArray(inventoryResult.value)) {
         stockData = inventoryResult.value;
+        yahooSymbolByStockId = new Map(
+            stockData
+                .map(row => [String(row?.Stock ?? "").trim(), String(row?.yahoo_symbol ?? "").trim()])
+                .filter(([id, symbol]) => id && symbol)
+        );
         initYearContext(stockData);
         applyFilters();
     } else {
@@ -1195,6 +1236,36 @@ function createStockButton(stock, name) {
     return btn;
 }
 
+function buildYahooStockUrl(yahooSymbol, fallbackSymbol) {
+    const symbol = String(yahooSymbol ?? "").trim() || String(fallbackSymbol ?? "").trim();
+    if (!symbol) return "";
+    return `https://tw.stock.yahoo.com/quote/${encodeURIComponent(symbol)}`;
+}
+
+function createYahooStockLink(stock, name, yahooSymbol) {
+    const code = String(stock ?? "").trim();
+    const explicit = String(yahooSymbol ?? "").trim();
+    const symbol = explicit || (code ? (yahooSymbolByStockId.get(code) || "") : "");
+    const url = buildYahooStockUrl(symbol, code);
+    if (!url) return null;
+    const labelName = String(name ?? "").trim() || code || "個股";
+    const label = `在 Yahoo 奇摩股市查看 ${labelName}`;
+    const link = createEl("a", "yahoo-stock-link", "Y! ↗");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.title = label;
+    link.setAttribute("aria-label", label);
+    if (explicit) link.dataset.yahooSymbol = explicit;
+    return link;
+}
+
+function appendYahooStockLink(container, stock, name, yahooSymbol) {
+    if (!container) return;
+    const link = createYahooStockLink(stock, name, yahooSymbol);
+    if (link) container.appendChild(link);
+}
+
 function appendReportButton(container, stock, company) {
     if (typeof window.createPortfolioReportButton !== "function") return;
     const btn = window.createPortfolioReportButton(stock, company);
@@ -1224,6 +1295,13 @@ function renderModule1(metrics, ai) {
 
     const m1 = metrics.module1_0050;
     summaryEl.textContent = `🎯 0050 配置進度：目前 ${fmtPct(m1.current_weight_pct, 1)} → 目標 ${fmtTargetPct(m1.target_weight_pct)}（靜態差額 ${fmtWan(m1.static_gap_amount)}）`;
+
+    const module1Head = createEl("div", "holding-title");
+    const module1Stock = m1.stock || "0050";
+    module1Head.appendChild(createStockButton(module1Stock, m1.name));
+    appendYahooStockLink(module1Head, module1Stock, m1.name, m1.yahoo_symbol);
+    appendReportButton(module1Head, module1Stock, m1.name);
+    body.appendChild(module1Head);
 
     const currentWeight = toFiniteNumber(m1.current_weight_pct);
     const targetWeight = toFiniteNumber(m1.target_weight_pct);
@@ -1384,6 +1462,7 @@ function renderModule2(metrics, ai) {
             const headRow = createEl("div", "holding-head");
             const titleWrap = createEl("div", "holding-title");
             titleWrap.appendChild(createStockButton(item.stock, item.name));
+            appendYahooStockLink(titleWrap, item.stock, item.name, item.yahoo_symbol);
             appendReportButton(titleWrap, item.stock, item.name);
             headRow.appendChild(titleWrap);
             const isReached = statusKey === "reached";
@@ -1552,6 +1631,7 @@ function renderModule3(metrics, ai) {
             const headRow = createEl("div", "holding-head");
             const titleWrap = createEl("div", "holding-title");
             titleWrap.appendChild(createStockButton(item.stock, item.name));
+            appendYahooStockLink(titleWrap, item.stock, item.name, item.yahoo_symbol);
             appendReportButton(titleWrap, item.stock, item.name);
             headRow.appendChild(titleWrap);
 
@@ -1655,6 +1735,7 @@ function renderModule3(metrics, ai) {
             const headRow = createEl("div", "holding-head");
             const titleWrap = createEl("div", "holding-title");
             titleWrap.appendChild(createStockButton(item.stock, item.name));
+            appendYahooStockLink(titleWrap, item.stock, item.name, item.yahoo_symbol);
             appendReportButton(titleWrap, item.stock, item.name);
             headRow.appendChild(titleWrap);
             headRow.appendChild(createEl("span", "pill pill-etf", "無 EPS 基本面"));
@@ -2213,6 +2294,7 @@ function renderTable(data) {
             }
 
             if (column === "Name") {
+                appendYahooStockLink(td, row.Stock, row.Name, row.yahoo_symbol);
                 appendReportButton(td, row.Stock, row.Name);
             }
 

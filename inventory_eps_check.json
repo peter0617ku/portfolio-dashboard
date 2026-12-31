@@ -32,7 +32,8 @@
     "Ref Price":102.0,
     "Day Change":-0.5,
     "Day Change %":-0.44,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"5388.TW"
   },
   {
     "Stock":"6285",
@@ -67,7 +68,8 @@
     "Ref Price":193.5,
     "Day Change":6.5,
     "Day Change %":2.45,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6285.TW"
   },
   {
     "Stock":"00679B",
@@ -102,7 +104,8 @@
     "Ref Price":null,
     "Day Change":-0.01,
     "Day Change %":-0.04,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"00679B.TWO"
   },
   {
     "Stock":"3491",
@@ -137,7 +140,8 @@
     "Ref Price":1615.0,
     "Day Change":0.0,
     "Day Change %":0.0,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3491.TWO"
   },
   {
     "Stock":"3661",
@@ -172,7 +176,8 @@
     "Ref Price":4585.0,
     "Day Change":65.0,
     "Day Change %":1.69,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3661.TW"
   },
   {
     "Stock":"00662",
@@ -207,7 +212,8 @@
     "Ref Price":null,
     "Day Change":-0.08,
     "Day Change %":-0.34,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"00662.TW"
   },
   {
     "Stock":"6669",
@@ -242,7 +248,8 @@
     "Ref Price":1845.0,
     "Day Change":10.0,
     "Day Change %":0.61,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6669.TW"
   },
   {
     "Stock":"3231",
@@ -277,7 +284,8 @@
     "Ref Price":170.0,
     "Day Change":-1.5,
     "Day Change %":-0.99,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3231.TW"
   },
   {
     "Stock":"0050",
@@ -312,7 +320,8 @@
     "Ref Price":null,
     "Day Change":0.7,
     "Day Change %":0.77,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"0050.TW"
   },
   {
     "Stock":"00830",
@@ -347,7 +356,8 @@
     "Ref Price":null,
     "Day Change":-0.8,
     "Day Change %":-1.11,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"00830.TW"
   },
   {
     "Stock":"3036",
@@ -382,7 +392,8 @@
     "Ref Price":185.5,
     "Day Change":-10.5,
     "Day Change %":-4.83,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3036.TW"
   },
   {
     "Stock":"1519",
@@ -417,7 +428,8 @@
     "Ref Price":516.0,
     "Day Change":-21.0,
     "Day Change %":-3.13,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"1519.TW"
   },
   {
     "Stock":"2313",
@@ -452,7 +464,8 @@
     "Ref Price":217.0,
     "Day Change":-4.0,
     "Day Change %":-2.11,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"2313.TW"
   },
   {
     "Stock":"0052",
@@ -487,7 +500,8 @@
     "Ref Price":null,
     "Day Change":0.2,
     "Day Change %":0.38,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"0052.TW"
   },
   {
     "Stock":"2345",
@@ -522,7 +536,8 @@
     "Ref Price":1620.0,
     "Day Change":-5.0,
     "Day Change %":-0.29,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"2345.TW"
   },
   {
     "Stock":"2421",
@@ -557,7 +572,8 @@
     "Ref Price":131.5,
     "Day Change":2.0,
     "Day Change %":1.59,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"2421.TW"
   },
   {
     "Stock":"2301",
@@ -592,7 +608,8 @@
     "Ref Price":194.5,
     "Day Change":-4.0,
     "Day Change %":-1.74,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"2301.TW"
   },
   {
     "Stock":"2317",
@@ -627,7 +644,8 @@
     "Ref Price":241.0,
     "Day Change":-3.5,
     "Day Change %":-1.53,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"2317.TW"
   },
   {
     "Stock":"00985A",
@@ -662,7 +680,8 @@
     "Ref Price":null,
     "Day Change":-0.08,
     "Day Change %":-0.47,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"00985A.TW"
   },
   {
     "Stock":"3533",
@@ -697,7 +716,8 @@
     "Ref Price":1730.0,
     "Day Change":25.0,
     "Day Change %":1.44,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3533.TW"
   },
   {
     "Stock":"2382",
@@ -732,7 +752,8 @@
     "Ref Price":278.5,
     "Day Change":-3.0,
     "Day Change %":-1.03,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"2382.TW"
   },
   {
     "Stock":"8436",
@@ -767,7 +788,8 @@
     "Ref Price":115.0,
     "Day Change":1.3,
     "Day Change %":1.35,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"8436.TWO"
   },
   {
     "Stock":"3017",
@@ -802,7 +824,8 @@
     "Ref Price":3045.0,
     "Day Change":-70.0,
     "Day Change %":-2.79,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3017.TW"
   },
   {
     "Stock":"3680",
@@ -837,7 +860,8 @@
     "Ref Price":327.0,
     "Day Change":-23.5,
     "Day Change %":-5.65,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3680.TWO"
   },
   {
     "Stock":"4755",
@@ -872,7 +896,8 @@
     "Ref Price":124.0,
     "Day Change":-0.5,
     "Day Change %":-0.47,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"4755.TW"
   },
   {
     "Stock":"6805",
@@ -907,7 +932,8 @@
     "Ref Price":1950.0,
     "Day Change":-10.0,
     "Day Change %":-0.75,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6805.TW"
   },
   {
     "Stock":"3515",
@@ -942,7 +968,8 @@
     "Ref Price":177.5,
     "Day Change":0.0,
     "Day Change %":0.0,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3515.TW"
   },
   {
     "Stock":"6488",
@@ -977,7 +1004,8 @@
     "Ref Price":619.0,
     "Day Change":-7.0,
     "Day Change %":-1.21,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6488.TWO"
   },
   {
     "Stock":"6546",
@@ -1012,7 +1040,8 @@
     "Ref Price":90.0,
     "Day Change":0.5,
     "Day Change %":0.94,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6546.TWO"
   },
   {
     "Stock":"3563",
@@ -1047,7 +1076,8 @@
     "Ref Price":760.0,
     "Day Change":5.0,
     "Day Change %":0.86,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3563.TW"
   },
   {
     "Stock":"2383",
@@ -1082,7 +1112,8 @@
     "Ref Price":5010.0,
     "Day Change":-50.0,
     "Day Change %":-1.44,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"2383.TW"
   },
   {
     "Stock":"8069",
@@ -1117,7 +1148,8 @@
     "Ref Price":146.0,
     "Day Change":-3.0,
     "Day Change %":-2.0,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"8069.TWO"
   },
   {
     "Stock":"3665",
@@ -1152,7 +1184,8 @@
     "Ref Price":1470.0,
     "Day Change":0.0,
     "Day Change %":0.0,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3665.TW"
   },
   {
     "Stock":"6147",
@@ -1187,7 +1220,8 @@
     "Ref Price":175.0,
     "Day Change":-2.0,
     "Day Change %":-1.5,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6147.TWO"
   },
   {
     "Stock":"3042",
@@ -1222,7 +1256,8 @@
     "Ref Price":123.0,
     "Day Change":0.0,
     "Day Change %":0.0,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3042.TW"
   },
   {
     "Stock":"7750",
@@ -1257,7 +1292,8 @@
     "Ref Price":null,
     "Day Change":-50.0,
     "Day Change %":-3.12,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"7750.TW"
   },
   {
     "Stock":"6584",
@@ -1292,7 +1328,8 @@
     "Ref Price":315.0,
     "Day Change":5.0,
     "Day Change %":1.58,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6584.TWO"
   },
   {
     "Stock":"2308",
@@ -1327,7 +1364,8 @@
     "Ref Price":1200.0,
     "Day Change":-10.0,
     "Day Change %":-0.91,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"2308.TW"
   },
   {
     "Stock":"2059",
@@ -1362,7 +1400,8 @@
     "Ref Price":7880.0,
     "Day Change":-205.0,
     "Day Change %":-3.18,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"2059.TW"
   },
   {
     "Stock":"3526",
@@ -1397,7 +1436,8 @@
     "Ref Price":219.0,
     "Day Change":-4.0,
     "Day Change %":-1.82,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3526.TWO"
   },
   {
     "Stock":"2449",
@@ -1432,7 +1472,8 @@
     "Ref Price":227.5,
     "Day Change":-3.0,
     "Day Change %":-1.75,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"2449.TW"
   },
   {
     "Stock":"4958",
@@ -1467,7 +1508,8 @@
     "Ref Price":430.5,
     "Day Change":-1.0,
     "Day Change %":-0.37,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"4958.TW"
   },
   {
     "Stock":"6781",
@@ -1502,7 +1544,8 @@
     "Ref Price":1090.0,
     "Day Change":-1.0,
     "Day Change %":-0.14,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6781.TW"
   },
   {
     "Stock":"4772",
@@ -1537,7 +1580,8 @@
     "Ref Price":261.5,
     "Day Change":-2.0,
     "Day Change %":-1.16,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"4772.TWO"
   },
   {
     "Stock":"7822",
@@ -1572,7 +1616,8 @@
     "Ref Price":922.0,
     "Day Change":-11.0,
     "Day Change %":-2.35,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"7822.TW"
   },
   {
     "Stock":"3026",
@@ -1607,7 +1652,8 @@
     "Ref Price":510.0,
     "Day Change":-9.5,
     "Day Change %":-2.92,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3026.TW"
   },
   {
     "Stock":"6531",
@@ -1642,7 +1688,8 @@
     "Ref Price":733.0,
     "Day Change":-11.5,
     "Day Change %":-2.62,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6531.TW"
   },
   {
     "Stock":"3211",
@@ -1677,7 +1724,8 @@
     "Ref Price":187.0,
     "Day Change":-0.5,
     "Day Change %":-0.31,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3211.TWO"
   },
   {
     "Stock":"6510",
@@ -1712,7 +1760,8 @@
     "Ref Price":2635.0,
     "Day Change":-5.0,
     "Day Change %":-0.29,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6510.TWO"
   },
   {
     "Stock":"2368",
@@ -1747,7 +1796,8 @@
     "Ref Price":1050.0,
     "Day Change":-17.0,
     "Day Change %":-2.66,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"2368.TW"
   },
   {
     "Stock":"3583",
@@ -1782,7 +1832,8 @@
     "Ref Price":866.0,
     "Day Change":4.5,
     "Day Change %":1.26,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3583.TW"
   },
   {
     "Stock":"6274",
@@ -1817,7 +1868,8 @@
     "Ref Price":627.0,
     "Day Change":-2.0,
     "Day Change %":-0.36,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6274.TWO"
   },
   {
     "Stock":"7769",
@@ -1852,7 +1904,8 @@
     "Ref Price":5190.0,
     "Day Change":-65.0,
     "Day Change %":-2.54,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"7769.TW"
   },
   {
     "Stock":"6831",
@@ -1887,7 +1940,8 @@
     "Ref Price":497.5,
     "Day Change":-14.0,
     "Day Change %":-6.42,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"6831.TW"
   },
   {
     "Stock":"8210",
@@ -1922,7 +1976,8 @@
     "Ref Price":574.0,
     "Day Change":-6.5,
     "Day Change %":-1.45,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"8210.TW"
   },
   {
     "Stock":"3376",
@@ -1957,6 +2012,7 @@
     "Ref Price":194.5,
     "Day Change":-0.7,
     "Day Change %":-0.87,
-    "Quote Date":"2026-12-30"
+    "Quote Date":"2026-12-30",
+    "yahoo_symbol":"3376.TW"
   }
 ]
