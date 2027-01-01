@@ -933,7 +933,9 @@ const HIDDEN_DISPLAY_COLUMNS = new Set([
     "52W Low"
 ]);
 
-// ===== 動態年份：優先依 JSON 欄位（例如 26/27），否則依目前年份 =====
+// ===== 動態年份：以 2027 年（27）為基準、2028 年（28）為目標 =====
+// 表格仍保留 26/27/28 顯示欄位，但基準年不可因資料含 26 而鎖死在 2026。
+const MIN_BASE_YEAR = 2027;
 const activeYears = { base: null };
 
 function getShortYear(fullYear) {
@@ -941,7 +943,10 @@ function getShortYear(fullYear) {
 }
 
 function getBaseYear() {
-    return activeYears.base ?? new Date().getFullYear();
+    if (activeYears.base !== null && activeYears.base !== undefined) {
+        return Math.max(MIN_BASE_YEAR, activeYears.base);
+    }
+    return Math.max(MIN_BASE_YEAR, new Date().getFullYear());
 }
 
 function getActiveShortYears() {
@@ -959,7 +964,12 @@ function detectBaseYearFromData(data) {
         });
     });
     if (!found.size) return null;
-    return 2000 + Math.min(...found);
+    // 優先採用 2027 年（27）作為基準年，確保明年為 2028（28）；不因 26 顯示欄位而退回首年。
+    if (found.has(27)) return 2027;
+    if (found.has(28)) return 2027;
+    const future = [...found].filter(yy => yy >= 27).sort((a, b) => a - b);
+    if (future.length) return 2000 + future[0];
+    return Math.max(MIN_BASE_YEAR, 2000 + Math.min(...found));
 }
 
 function buildYearFilterFields() {
@@ -983,7 +993,7 @@ function buildYearFilterFields() {
 }
 
 function initYearContext(data) {
-    activeYears.base = detectBaseYearFromData(data) ?? new Date().getFullYear();
+    activeYears.base = detectBaseYearFromData(data) ?? Math.max(MIN_BASE_YEAR, new Date().getFullYear());
     const yy = getShortYear(activeYears.base);
     document.querySelectorAll('.eps-year-label').forEach(el => el.textContent = yy);
     buildYearFilterFields();
@@ -1472,8 +1482,8 @@ function renderModule2(metrics, ai) {
             const grid = createEl("div", "metric-grid");
             grid.appendChild(createMetricCell("未實現報酬率", fmtPct(item.pnl_pct, 2, true), { valueClass: pnlTextClass(item.pnl_pct) }));
             appendDayChangeMetric(grid, item.stock);
-            grid.appendChild(createMetricCell("2026 預估 EPS 成長", fmtPct(item.growth_26, 1, true)));
             grid.appendChild(createMetricCell("2027 預估 EPS 成長", fmtPct(item.growth_27, 1, true)));
+            grid.appendChild(createMetricCell("2028 預估 EPS 成長", fmtPct(item.growth_28, 1, true)));
 
             const progressCell = createEl("div", "metric-cell");
             progressCell.appendChild(createEl("div", "metric-label", "目標達成進度"));
@@ -1664,11 +1674,11 @@ function renderModule3(metrics, ai) {
                 "PEG（26/27/28）",
                 `${fmtFixed(item.peg_26, 3)} / ${fmtFixed(item.peg_27, 3)} / ${fmtFixed(item.peg_28, 3)}`
             ));
-            const accel = toFiniteNumber(item.growth_acceleration_27_minus_26);
+            const accel = toFiniteNumber(item.growth_acceleration_28_minus_27);
             grid.appendChild(createMetricCell(
                 "成長趨勢",
                 item.growth_trend || "資料不足",
-                { sub: accel === null ? "YoY27−YoY26：—" : `YoY27−YoY26：${accel > 0 ? "+" : ""}${fmtFixed(accel, 1)} 個百分點` }
+                { sub: accel === null ? "YoY28−YoY27：—" : `YoY28−YoY27：${accel > 0 ? "+" : ""}${fmtFixed(accel, 1)} 個百分點` }
             ));
             grid.appendChild(createMetricCell(
                 "MA 均線狀態",
